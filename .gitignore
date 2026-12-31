@@ -33,3 +33,10 @@ node_modules/
 package-lock.json
 credentials/
 temp/
+
+# Horror episodes: finished videos and recorded lines are kept, render leftovers are not
+!horror/episodes/*/final.mp4
+!horror/studio/aud/*.wav
+horror/studio/frames/
+horror/studio/*.onnx
+horror/studio/voices.bin

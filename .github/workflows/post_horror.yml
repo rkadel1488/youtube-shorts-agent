@@ -1,0 +1,65 @@
+name: Post Horror Episode
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: 'Folder name in horror/episodes'
+        required: true
+        default: 'room_9'
+      privacy:
+        description: 'YouTube privacy (Instagram and Facebook posts are always public)'
+        type: choice
+        options: [unlisted, private, public]
+        default: 'unlisted'
+      instagram:
+        description: 'Also post to Instagram Reels'
+        type: boolean
+        default: false
+      facebook:
+        description: 'Also post to Facebook Reels'
+        type: boolean
+        default: false
+
+concurrency: post-horror
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      MADE_FOR_KIDS: "false"
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Restore credentials
+        env:
+          CLIENT: ${{ secrets.YOUTUBE_CLIENT_SECRETS }}
+          TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+        run: |
+          printf '%s' "$CLIENT" > client_secrets.json
+          printf '%s' "$TOKEN" > youtube_token.json
+      - name: Post
+        env:
+          EPISODE: ${{ inputs.episode }}
+          PRIVACY: ${{ inputs.privacy }}
+        run: >
+          python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
+          ${{ inputs.instagram && '--instagram' || '' }}
+          ${{ inputs.facebook && '--facebook' || '' }}
+      - name: Remember what was posted
+        if: always()
+        run: |
+          [ -f state/horror_posted.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state/horror_posted.json
+          git diff --cached --quiet || { git commit -m "chore: update horror post history [skip ci]" && git pull --rebase && git push; }
