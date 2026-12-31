@@ -5,11 +5,15 @@ on:
   workflow_dispatch:
     inputs:
       episodes:
-        description: 'Episode names from horror/studio/episodes.py, separated by spaces'
+        description: 'Episode names separated by spaces'
         required: true
+      series:
+        description: 'The file in horror/studio they are in'
+        default: 'episodes'
 
 env:
   EPISODES: ${{ inputs.episodes }}
+  SERIES: ${{ inputs.series }}
 
 permissions:
   contents: write
@@ -32,7 +36,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -yq libxrender1 libxxf86vm1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3
           pip install -q bpy==5.3.1 soundfile scipy pillow fonttools
-      - run: set -o pipefail; python episodes.py part ${{ matrix.part }} 20 $EPISODES | { grep -v Saved || true; }
+      - run: set -o pipefail; python "$SERIES.py" part ${{ matrix.part }} 20 $EPISODES | { grep -v Saved || true; }
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.part }}
@@ -58,7 +62,7 @@ jobs:
           path: horror/studio/frames
           pattern: frames-*
           merge-multiple: true
-      - run: python episodes.py finish $EPISODES
+      - run: python "$SERIES.py" finish $EPISODES
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
