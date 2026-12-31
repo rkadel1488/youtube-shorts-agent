@@ -141,7 +141,7 @@ def s13(t, d):
     office(t, "l2l", d, 1); f = [1, .2, .9, .1, .5, 0][min(5, int(max(0, t - .5) * 7))]
     for l, e in ((dl, 9), (okey, 9)): l.data.energy = e * f
     ml.data.energy = 2.6
-def s14(t, d): behind(t, None, .2, g=False, head=(0, 5, jit(t, 3, .6)), look=(-20 * E(t, 1, 1.4), 0), **SCARED); woman(T, t, (-.62, 5.6 - 1.05 * t, 0), 6, talk("l2m", t - .1), 6)
+def s14(t, d): behind(t, None, .2, g=False, head=(0, 5, jit(t, 3, .6)), look=(-20 * E(t, 1, 1.4), 0), **SCARED); woman(T, t, (-.62, 5.6 - .82 * t, 0), 6, talk("l2m", t - .1), 6)
 
 
 # ---------------------------------------------------------------- 3. What is door 10?
@@ -168,7 +168,7 @@ def r13(t, d): lady_cu(t, d, "l3m", .20, open_=1, lid=-.7, brow=(1.1, 1)); door1
 def r14(t, d):
     base("c"); door10(); n_(False, 1); vis(no_phone, True); vis(TS, False); u = E(t, .3, 1.1)
     B.pose(loc=(.42, 1.0, 0), rz=-6, look=(16 * u, 0), rh=(-.17, -.33, 1.0), op=.15, **SCARED); ph(0); hold_torch((.6, -2, .7), .5); T.pose(loc=(-.50, 1.10, 0), rz=8, look=(-16 * u, 0), op=.15, **SCARED); lit(T, 5)
-    woman(U, t, (-.03, 2.5 - .55 * E(t, 0, 2.6), .06), 0, talk("l3n", t - .1), 7); C(mix((.0, -1.20, 1.44), (.0, -.92, 1.44), t / d), (-.03, 1.1, 1.36), 35)
+    woman(U, t, (-.03, 2.5 - .55 * E(t, 0, 2.6), .06), 0, talk("l3n", t - .1), 7); C(mix((.0, -1.45, 1.44), (.0, -1.20, 1.44), t / d), (-.03, 1.1, 1.36), 32)
 
 
 # ---------------------------------------------------------------- 4. Tomorrow's me is calling

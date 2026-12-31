@@ -79,7 +79,7 @@ def finish(ep, shots, end, fps):
         a, sr = sf.read(f"aud/{cue}.wav"); a = resample_poly(a, SR // sr, 1); spoken = len(a) / SR
         a = verb(np.tanh(bp(a, 350, 3200) * 2.2) * .8, .4, .05) if cue in PHONE else verb(a, 1.6, .25) if cue in ECHO else verb(a, .6, .07)
         add(voice, a / np.abs(a).max(), at, .7 if cue in PHONE else .85)
-        subs.append(f"Dialogue: 0,{stamp(at)},{stamp(min((first + frames) / fps, at + spoken + .4))},S,,0,0,0,,{LINES[cue][-1].replace('Nine', '9')}")
+        subs.append(f"Dialogue: 0,{stamp(at)},{stamp(min((first + frames) / fps, at + spoken + .4))},S,,0,0,0,,{LINES[cue][-1].replace('Room Nine', 'Room 9')}")
     bed *= 1 - .45 * np.clip(np.convolve(np.abs(voice), np.ones(4800) / 4800, "same") / .06, 0, 1)
     fade = np.clip((end + TAIL - t) / .3, 0, 1); out = np.tanh((bed + voice) * 1.15) * fade; out *= .89 / np.abs(out).max()
     sf.write(f"{ep}.wav", np.stack([out, out], 1), SR)
