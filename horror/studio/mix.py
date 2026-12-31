@@ -1,4 +1,5 @@
 """Sound, subtitles and the final file for episodes 2 to 5. Every sound is synthesised here."""
+import os
 import subprocess
 
 import numpy as np
@@ -75,10 +76,10 @@ def finish(ep, shots, end, fps):
     subs = []
     for i, (_, first, frames, cue, at) in enumerate(shots):
         if not cue: continue
-        a, sr = sf.read(f"aud/{cue}.wav"); a = resample_poly(a, 2, 1); spoken = len(a) / SR
+        a, sr = sf.read(f"aud/{cue}.wav"); a = resample_poly(a, SR // sr, 1); spoken = len(a) / SR
         a = verb(np.tanh(bp(a, 350, 3200) * 2.2) * .8, .4, .05) if cue in PHONE else verb(a, 1.6, .25) if cue in ECHO else verb(a, .6, .07)
         add(voice, a / np.abs(a).max(), at, .7 if cue in PHONE else .85)
-        subs.append(f"Dialogue: 0,{stamp(at)},{stamp(min((first + frames) / fps, at + spoken + .4))},S,,0,0,0,,{LINES[cue][1].replace('Nine', '9')}")
+        subs.append(f"Dialogue: 0,{stamp(at)},{stamp(min((first + frames) / fps, at + spoken + .4))},S,,0,0,0,,{LINES[cue][-1].replace('Room Nine', 'Room 9')}")
     bed *= 1 - .45 * np.clip(np.convolve(np.abs(voice), np.ones(4800) / 4800, "same") / .06, 0, 1)
     fade = np.clip((end + TAIL - t) / .3, 0, 1); out = np.tanh((bed + voice) * 1.15) * fade; out *= .89 / np.abs(out).max()
     sf.write(f"{ep}.wav", np.stack([out, out], 1), SR)
@@ -88,6 +89,7 @@ def finish(ep, shots, end, fps):
     with open(f"{ep}.txt", "w") as f:
         for fn, _, frames, *_ in shots:
             f.writelines(f"file 'frames/{fn.__name__}/{i:04d}.jpg'\nduration {1 / fps:.6f}\n" for i in range(frames))
+    os.makedirs(f"../episodes/{ep}", exist_ok=True)
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-r", str(fps), "-f", "concat", "-i", f"{ep}.txt", "-i", f"{ep}.wav", "-vf",
         f"setpts=N/{fps}/TB,tpad=stop_duration={TAIL}:color=black,eq=gamma=1.16:saturation=1.05,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,ass={ep}.ass,fps=30", "-c:v", "libx264", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
         "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", f"../episodes/{ep}/final.mp4"])

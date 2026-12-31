@@ -43,8 +43,9 @@ The cover is `cover.jpg`, 1080x1920, made with `covers.py`: one or two large fac
 Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` has the setup). If the repo is not here, use the Room_9_character_kit zip, or ask for one of the two.
 
 - `cast.py` holds the faces. Import it; do not edit `LOOK`, or the characters stop matching earlier episodes. A new character is a new entry.
-- Work like `episodes.py`: lines go in `voices.py`, shots and timings in `EPISODES`, sounds in `effects` of `mix.py`. Run `voices.py`, then `episodes.py cctv`, `still`, `render`, `finish`. `film.py` holds the sets and camera helpers.
-- Render one still per shot and look at each before the full render, about 45 minutes an episode on 2 cores.
+- Work like `register.py`, one file per series: shots and timings in `MINE`, sounds in `noises`, thumbnails in `COVERS`, lines in `lines_<series>.py`. Run the lines file, then `<series>.py plan`, `still`, `covers draft`. `film.py`, `episodes.py` and `lost_box.py` hold the sets, props and camera helpers.
+- From series 2 on the lines are Hindi (Devanagari) with English subtitles, in the moods of `suspense.py`: `uneasy` Bikash, `cold` Thapa, `thing` and `her` whatever is not human. The owner wants suspense at a medium pace; slow was too slow. Never change series 1.
+- Render one still per shot and look at each before the full render. Then push a branch and run **Render Horror Episodes** on it with the series file: about 15 minutes for five episodes. Do not push to that branch while it runs.
 - Check the finished film: speech against the script, subtitles, first and last frame.
 
 Save it as `horror/episodes/<name>/final.mp4` with `cover.jpg` and `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`), and add `<name>` to `horror/queue.json`.
@@ -69,6 +70,6 @@ Ask for the audience-retention export from YouTube Studio. Run `check.py retenti
 
 ## 7. Week plan
 
-Ask how many hours there are. An episode costs about 45 minutes of rendering plus the writing. Two posts a day use up a series of 5 in two and a half days: say plainly when the queue runs dry and what filling it costs. Give a table: day, episode, opening used, what must be built.
+Ask how many hours there are. Rendering a series takes GitHub about 15 minutes; the writing, stills and checks are the work. Two posts a day use up a series of 5 in two and a half days, so a week is 14 episodes: say plainly when the queue runs dry and what filling it costs. Give a table: day, episode, opening used, what must be built.
 
 Never invent a number, a view count or a result.

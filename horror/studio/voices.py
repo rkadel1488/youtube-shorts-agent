@@ -3,7 +3,6 @@ import os
 
 import numpy as np
 import soundfile as sf
-from kokoro_onnx import Kokoro
 
 B, T = "hm_omega", "hf_alpha"
 LINES = {
@@ -30,6 +29,7 @@ LINES = {
 SLOW = {"e3c": .85, "e3d": .9, "e4b": .85, "e2f": .95, "x4e": .95, "x4g": .9, "e5g": .95, "e5m": .95, "e5n": .8}  # the frightening lines keep their weight
 
 if __name__ == "__main__":
+    from kokoro_onnx import Kokoro
     k = Kokoro("kokoro.onnx", "voices.bin")
     for name, (voice, text) in LINES.items():
         if os.path.exists(f"aud/{name}.wav"): continue  # a recorded line stays as it is

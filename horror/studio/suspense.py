@@ -1,8 +1,8 @@
-"""Voices that hold their breath. say(kokoro, text, mood) -> samples at 48 kHz.
+"""Voices that hold their breath, at a medium pace. say(kokoro, text, mood) -> samples at 48 kHz.
 
-uneasy  Bikash: close, slow, a whisper under the voice, a breath before he speaks
-cold    Thapa: low and exact, long pauses
-thing   whatever is not human: two voices, one far below the other, a whisper around both, an echo that arrives before the word
+uneasy  Bikash: close, a whisper under the voice, a breath before he speaks
+cold    Thapa: low and exact
+thing   whatever is not human (her: the same with Thapa's voice): two voices, one far below the other, a whisper around both, an echo that arrives before the word
 """
 import re
 
@@ -13,9 +13,10 @@ from scipy.signal import butter, fftconvolve, lfilter, resample, resample_poly, 
 SR, K = 48000, 24000  # out, Kokoro
 rng = np.random.default_rng(9)
 MOODS = {  # voice blend, speed, pause between phrases, whisper, semitones
-    "uneasy": ({"hm_omega": .75, "am_onyx": .25}, .92, .32, .30, -.7),
-    "cold": ({"hf_alpha": .7, "bf_emma": .3}, .88, .42, .16, -1.2),
-    "thing": ({"hm_omega": .8, "am_onyx": .2}, .84, .45, .45, -2.0),
+    "uneasy": ({"hm_omega": .75, "am_onyx": .25}, 1.08, .16, .28, -.7),
+    "cold": ({"hf_alpha": .7, "bf_emma": .3}, 1.04, .20, .14, -1.0),
+    "thing": ({"hm_omega": .8, "am_onyx": .2}, 1.0, .24, .42, -2.0),
+    "her": ({"hf_alpha": .8, "bf_emma": .2}, 1.0, .24, .42, -2.0),  # the thing with Thapa's face
 }
 
 
@@ -57,11 +58,23 @@ def say(k, text, mood, lang="en-us", spell=lambda p: p, inhale=False):
         bits += [a / np.abs(a).max(), np.zeros(int(pause * K * (.5 if part.rstrip().endswith(",") else 1)))]
     x = lower(np.concatenate(bits[:-1]), semi)
     y = x + air * whisper(x)
-    if mood == "thing":
+    if mood in ("thing", "her"):
         deep = lower(resample(x, int(len(x) * .72)), -5.7)[:len(x)]; y[:len(deep)] += .40 * deep  # the second voice, five semitones down, same length
-        y = room(y, 1.9, .20); pre = room(whisper(x)[: int(.7 * K)][::-1], .5, .4)[: int(.7 * K)]  # the echo comes first
-        y = np.r_[np.zeros(int(.35 * K)), y]; y[:len(pre)] += pre * np.linspace(0, .28, len(pre))
+        y = room(y, 1.1, .20); pre = room(whisper(x)[: int(.7 * K)][::-1], .5, .4)[: int(.7 * K)]  # the echo comes first
+        y = np.r_[np.zeros(int(.22 * K)), y]; y[:len(pre)] += pre * np.linspace(0, .28, len(pre))
     else:
         y = room(y, .7, .07)
         if inhale: y = np.r_[breath(), y]
     y = np.tanh(y / np.abs(y).max() * 1.3); return resample_poly(y / np.abs(y).max() * .85, SR // K, 1)
+
+
+def record(lines):
+    """lines: {cue: (mood, Hindi, English subtitle)} -> aud/<cue>.wav; a recorded line stays as it is"""
+    import os
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+    k = Kokoro("kokoro.onnx", "voices.bin")
+    for cue, (mood, hindi, _) in lines.items():
+        if os.path.exists(f"aud/{cue}.wav"): continue
+        a = say(k, hindi, mood, "hi", inhale=mood == "uneasy" and "।" in hindi[:-1])
+        sf.write(f"aud/{cue}.wav", a, SR, subtype="PCM_16"); print(cue, round(len(a) / SR, 2), flush=True)

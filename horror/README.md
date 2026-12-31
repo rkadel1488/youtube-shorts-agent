@@ -17,8 +17,8 @@ Short 3D animated horror films with a fixed cast. Rendered in Blender, posted wi
     python tts.py && python film.py render && python sound.py && python join.py     # Room 9
     python voices.py && python episodes.py cctv && python episodes.py render two_guards && python episodes.py finish two_guards
 
-Rendering takes about 45 minutes an episode on 2 CPU cores, so it is done before posting, not in the workflow.
+`lost_box.py` (series 2) and `register.py` (series 3) work like `episodes.py`, with their lines in `lines_lost_box.py` and `lines_register.py`: Hindi, English subtitles, voices from `suspense.py`. `python register.py covers draft` makes thumbnails.
 
 **Plan and write one:** the `horror-shorts` skill in `.claude/skills/`. In Claude Code, open this repo and type `/horror-shorts` with what you want ("three ideas for episode 2"). It holds the series bible, ten openings, and `check.py` for scripts, titles, niche outliers and retention exports. Its shape was inspired by [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) (MIT); the text and code here are our own.
 
-Or let GitHub render: Actions > Render Horror Episodes, with the episode names. It splits the frames over 20 machines and commits `final.mp4` to the branch you run it on. `suspense.py` makes the voices from series 2 on.
+**Render:** Actions > Render Horror Episodes, with the episode names and the series file (`lost_box`). It splits the frames over 20 machines and commits `final.mp4` to the branch you run it on, about 15 minutes for five episodes. On 2 CPU cores here it is 45 minutes an episode.

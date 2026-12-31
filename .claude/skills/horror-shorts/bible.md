@@ -16,7 +16,7 @@ School corridor at night, the door of Room 9 with its glass pane, the dark room 
 
 - The school is ordinary. Only Room 9 is wrong.
 - Nobody explains the room.
-- Spoken lines are English and short, because the subtitles are read on a phone.
+- Series 1 is spoken in English. From series 2 on: Hindi speech, English subtitles, both short, because they are read on a phone.
 - Vertical 1080x1920, at least 35 seconds, a new shot every 2 to 3 seconds.
 - No gore. No children in danger.
 
@@ -33,6 +33,23 @@ School corridor at night, the door of Room 9 with its glass pane, the dark room 
 5. **One Question.** Thapa stands between two Bikashes and asks what the note said. The one outside says never open, the one inside says never close. She lets the real one out and the other is gone. Then his phone rings: Thapa, in her office, sees him on the camera. "Who is that woman beside you?" The one in the corridor smiles.
    Series ends. Bikash is out, the thing from Room 9 now has Thapa's face, and the real Thapa is in her office.
 
-## Series 2, The Lost Box, written and not filmed
+## Series 2, The Lost Box, five episodes, complete
 
-Scripts in `horror/stories/lost_box/`. A box outside Room 9 says LOST, "take only what is yours". Each night it holds one thing: an old badge, broken glasses, a key to door 10, a ringing phone, nothing.
+A wooden box outside Room 9: LOST, "take only what is yours". Lines in `horror/studio/lines_lost_box.py`.
+
+1. **My Badge Was Already in the Box** (`my_badge`). His own rusty badge lies inside. He takes it; the badge on his chest is gone. His face, in the box: "Thank you. Tomorrow, bring me something else."
+2. **Her Glasses Have No Glass** (`her_glasses`). Thapa's broken glasses are in the box. The one in the office wears empty frames: "Stay there. I'm coming to you."
+3. **Door 10** (`room_ten`). A key for a room that does not exist. The real Thapa was inside, without glasses. The false one: "Found you both."
+4. **Tomorrow's Me Is Calling** (`tomorrow_calls`). His own voice, from tomorrow, gave the box Madam. "No. I won't do that." "That's what I said too."
+5. **One More Thing** (`one_more_thing`). He gives everything back, the badge too; the false Thapa goes in after it. In the morning nobody knows him, and the new guard with the rusty badge says: "I am Bikash."
+
+## Series 3, The Night Register, five episodes, complete
+
+Stands on its own. The guard signs a register every hour. Lines in `horror/studio/lines_register.py`.
+
+1. **Someone Signed for 1 AM** (`sign_here`). It is midnight and one o'clock is signed, in his handwriting. The clock jumps an hour. Next to 2 AM: RUN.
+2. **Never Answer at 2 AM** (`do_not_answer`). He answers the wrong voice and loses his own.
+3. **What Colour Is the Ink?** (`black_ink`). The one with his voice says red. The ink is black. "Then this is not ink."
+4. **Every Guard Had My Name** (`same_name`). 1987 to 2026, always Bikash. "They needed five." "How many are there now?" "Four."
+5. **How Long Has She Been Here?** (`sign_out`). He signs everyone out with his inked hand. The last page: PRINCIPAL, Thapa, since 1987. "I never left."
+   Open question: what is Thapa?

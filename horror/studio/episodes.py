@@ -240,16 +240,26 @@ def cctv():
         G.pose(**{**dict(loc=(-.42, 2.1, 0) if name != "stare" else (-.34, 1.10, 0), rz=-10, head=(-14, 8, 0)), **SMILE, **gk}); under(G, 4)
         if name == "woman": vis(gl, False); cold.data.energy = 0; ladies(0, 0, (-.34, 1.10), rz=-12, head=(-22, 8, 0), **SMILE); under(T, 4)
         C((-1.1, -1.7, 2.45), (.12, 1.4, 1.05), 38 if name in ("stare", "woman") else 33); cd.sensor_fit = "HORIZONTAL"; lamp.data.energy = 60; fill.data.energy = 30; Y.samples = 40
-        S.render.filepath = os.path.abspath("cctv_raw.jpg"); bpy.ops.render.render(write_still=True)
-        im = ImageOps.colorize(ImageOps.autocontrast(Image.open("cctv_raw.jpg").convert("L"), cutoff=1), (4, 14, 12), (170, 235, 215)); dr = ImageDraw.Draw(im)
-        for y in range(0, im.height, 4): dr.line((0, y, im.width, y), fill=(8, 22, 20))
-        ft = ImageFont.truetype("DejaVuSansMono-Bold.ttf", 44); dr.text((34, 26), "CAM 04  CORRIDOR", font=ft, fill=(225, 255, 245)); dr.text((34, im.height - 78), "00:52:0" + ("9" if name == "stare" else "3"), font=ft, fill=(225, 255, 245)); im.save(f"cctv_{name}.png")
+        tape(name, "9" if name == "stare" else "3")
     cd.sensor_fit = "AUTO"; S.render.resolution_x, S.render.resolution_y = size; Y.samples = 6
 
 
-if __name__ == "__main__":
+def tape(name, second="3"):
+    """render the view as the school's old camera sees it"""
+    S.render.filepath = os.path.abspath("cctv_raw.jpg"); bpy.ops.render.render(write_still=True)
+    im = ImageOps.colorize(ImageOps.autocontrast(Image.open("cctv_raw.jpg").convert("L"), cutoff=1), (4, 14, 12), (170, 235, 215)); dr = ImageDraw.Draw(im)
+    for y in range(0, im.height, 4): dr.line((0, y, im.width, y), fill=(8, 22, 20))
+    ft = ImageFont.truetype("DejaVuSansMono-Bold.ttf", 44); dr.text((34, 26), "CAM 04  CORRIDOR", font=ft, fill=(225, 255, 245)); dr.text((34, im.height - 78), "00:52:0" + second, font=ft, fill=(225, 255, 245)); im.save(f"cctv_{name}.png")
+
+
+def main(series, lines=None, sounds=None, pictures=None, phone=()):
+    """a series: its shots, what is said, its sound effects, extra pictures for the monitor, the lines heard through a phone"""
+    EPISODES.clear() if lines else None; EPISODES.update(series)
     job, *names = sys.argv[1:]
-    if job == "cctv":
+    if job == "cctv" and pictures:
+        size = S.render.resolution_x, S.render.resolution_y; S.render.resolution_x, S.render.resolution_y = 960, 660
+        for name, fn in pictures.items(): fn(); cd.sensor_fit = "HORIZONTAL"; lamp.data.energy = 60; fill.data.energy = 30; Y.samples = 40; tape(name)
+    elif job == "cctv":
         cctv()
     elif job == "still":
         for a in names:
@@ -269,5 +279,9 @@ if __name__ == "__main__":
         todo = [(fn, i, n) for ep in names for fn, _, n, *_ in plan(ep)[0] for i in range(n)]
         for fn, i, n in todo[len(todo) * (k - 1) // of:len(todo) * k // of]: draw(fn, i, n, f"frames/{fn.__name__}/{i:04d}.jpg")
     elif job == "finish":
-        from mix import finish
-        for ep in names: finish(ep, *plan(ep), FPS15)
+        import mix
+        if lines: mix.LINES, mix.PHONE, mix.ECHO, mix.effects = lines, set(phone), set(), sounds
+        for ep in names: mix.finish(ep, *plan(ep), FPS15)
+
+
+if __name__ == "__main__": main(EPISODES)

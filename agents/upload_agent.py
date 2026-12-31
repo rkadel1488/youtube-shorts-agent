@@ -65,6 +65,7 @@ def _build_body(
     hashtags: list[str],
     category_id: str,
     privacy_status: str | None = None,
+    audio_language: str | None = None,
 ) -> dict:
     """Build the YouTube video metadata payload."""
     full_description = f"{description}\n\n{' '.join(hashtags)}"
@@ -76,6 +77,7 @@ def _build_body(
             "tags": tags[:500],
             "categoryId": category_id,
             "defaultLanguage": "en",
+            **({"defaultAudioLanguage": audio_language} if audio_language else {}),
         },
         "status": {
             "privacyStatus": status_privacy,
@@ -93,6 +95,7 @@ def upload_video(
     category_id: str,
     retries: int = MAX_RETRIES,
     privacy_status: str | None = None,
+    audio_language: str | None = None,
 ) -> str:
     """
     Upload *video_path* to YouTube with the supplied metadata.
@@ -101,7 +104,7 @@ def upload_video(
     creds = _get_credentials()
     youtube = build("youtube", "v3", credentials=creds)
 
-    body = _build_body(title, description, tags, hashtags, category_id, privacy_status=privacy_status)
+    body = _build_body(title, description, tags, hashtags, category_id, privacy_status=privacy_status, audio_language=audio_language)
     media = MediaFileUpload(
         str(video_path),
         mimetype="video/mp4",
