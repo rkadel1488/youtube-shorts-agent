@@ -3,8 +3,15 @@ name: Post Horror Episode
 on:
   schedule:
     # two a day, each posts the next episode in horror/queue.json
-    - cron: '47 1 * * *'    # 07:32 in Nepal
-    - cron: '17 13 * * *'   # 19:02 in Nepal
+    # GitHub can drop a scheduled run, so each slot has four tries; --gap lets only the first one post
+    - cron: '47 1 * * *'    # 07:32 in Nepal, then 08:22, 09:12, 10:02
+    - cron: '37 2 * * *'
+    - cron: '27 3 * * *'
+    - cron: '17 4 * * *'
+    - cron: '17 13 * * *'   # 19:02 in Nepal, then 19:52, 20:42, 21:32
+    - cron: '7 14 * * *'
+    - cron: '57 14 * * *'
+    - cron: '47 15 * * *'
   workflow_dispatch:
     inputs:
       episode:
@@ -59,6 +66,7 @@ jobs:
           python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
           ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
           ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
+          ${{ github.event_name == 'schedule' && '--gap 8' || '' }}
       - name: Remember what was posted
         if: always()
         run: |

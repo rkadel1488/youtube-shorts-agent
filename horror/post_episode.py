@@ -36,6 +36,7 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
     if "youtube" not in done:
         try:
             done["youtube"] = upload(video_path=video, category_id="1", privacy_status=privacy, **meta)
+            done["at"] = int(time.time())
             save()
         except Exception as exc:
             errors["youtube"] = str(exc)
@@ -82,18 +83,27 @@ def next_episode(queue: list[str], state: dict) -> str | None:
     return next((e for e in queue if "youtube" not in state.get(e, {})), None)
 
 
+def too_soon(state: dict, hours: float, now: float) -> bool:
+    """GitHub drops scheduled runs, so each slot is tried several times: only the first may post."""
+    return now - max((s.get("at", 0) for s in state.values()), default=0) < hours * 3600
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("episode", choices=["next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
     p.add_argument("--privacy", choices=["unlisted", "private", "public"], default="unlisted")
     p.add_argument("--instagram", action="store_true")
     p.add_argument("--facebook", action="store_true")
+    p.add_argument("--gap", type=float, default=0, help="with next: do nothing if an episode went out less than this many hours ago")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     queue = json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8"))
     if a.episode == "next":
-        a.episode = next_episode(queue,
-                                 json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {})
+        state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+        if too_soon(state, a.gap, time.time()):
+            print("This slot already has its episode.")
+            sys.exit(0)
+        a.episode = next_episode(queue, state)
         if a.episode is None:
             print("::warning::The horror queue is empty: nothing was posted today. Add an episode to horror/queue.json.")
             sys.exit(0)
