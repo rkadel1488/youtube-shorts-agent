@@ -269,4 +269,19 @@ def pictures():
     return {"glasses": glasses}
 
 
-if __name__ == "__main__": main(MINE, LINES, noises, pictures(), phone={"l4c", "l4e", "l4g", "l4i", "l4k", "l4m"})
+def v1():
+    head_in_box(1, 2, None); G.pose(head=(0, 8, 0), **THING); G.root.rotation_euler = (D(-90), 0, 0); G.root.scale = (.86,) * 3; G.root.location = (BX, BY - 1.17, .66); aim(cold, (BX, BY - .20, 1.30), (BX, BY + .06, .8)); cold.data.energy = 9; key.data.energy = 5; C((BX, .02, 1.95), (BX, BY - .16, .80), 40)
+def v2(): office(1, None, 1, 1); T.pose(loc=(O, .47, -.15), lean=(6, 0), head=(4, 12, 0), **TE, **THING); under(T, 14); C((O - .12, -.92, 1.32), (O + .03, .4, 1.13), 36)
+def v3(): r8(1.0, 2); woman(T, 0, (-.14, 1.10, 0), 78, 0, 6); C((1.38, .98, 1.46), (.13, 1.47, 1.24), 25)
+def v4(): p9(1, 2); woman(T, 0, (-.56, 1.75, 0), 14, 0, 7); key.data.energy = 7; B.mouth(.5, -.4); C((.02, -.62, 1.46), (-.19, 1.0, 1.22), 33)
+def v5(): her(.1, 2, None, .3, e=16); key.data.energy = 5; C((BX - .22, -.52, 1.55), (BX - .02, 1.05, 1.13), 35)
+from covers import RED, YELLOW, WHITE  # noqa: E402
+COVERS = {
+    "my_badge": (v1, [("IT KNOWS", WHITE), ("MY NAME!", RED)], 1), "her_glasses": (v2, [("THAT'S NOT", WHITE), ("MADAM!", RED)], 2), "room_ten": (v3, [("DON'T OPEN", WHITE), ("DOOR 10!", YELLOW)], 3),
+    "tomorrow_calls": (v4, [("SHE'S", WHITE), ("BEHIND YOU", RED)], 4), "one_more_thing": (v5, [("YOU", WHITE), ("OR HER?", YELLOW)], 5),
+}
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "covers": from covers import make; make(COVERS)
+    else: main(MINE, LINES, noises, pictures(), phone={"l4c", "l4e", "l4g", "l4i", "l4k", "l4m"})

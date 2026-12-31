@@ -1,4 +1,5 @@
 """Sound, subtitles and the final file for episodes 2 to 5. Every sound is synthesised here."""
+import os
 import subprocess
 
 import numpy as np
@@ -88,6 +89,7 @@ def finish(ep, shots, end, fps):
     with open(f"{ep}.txt", "w") as f:
         for fn, _, frames, *_ in shots:
             f.writelines(f"file 'frames/{fn.__name__}/{i:04d}.jpg'\nduration {1 / fps:.6f}\n" for i in range(frames))
+    os.makedirs(f"../episodes/{ep}", exist_ok=True)
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-r", str(fps), "-f", "concat", "-i", f"{ep}.txt", "-i", f"{ep}.wav", "-vf",
         f"setpts=N/{fps}/TB,tpad=stop_duration={TAIL}:color=black,eq=gamma=1.16:saturation=1.05,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,ass={ep}.ass,fps=30", "-c:v", "libx264", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
         "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", f"../episodes/{ep}/final.mp4"])

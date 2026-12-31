@@ -56,12 +56,15 @@ def lettering(im, words, part, of=5):
     return im
 
 
-if __name__ == "__main__":
+def make(covers):
     S.render.resolution_x, S.render.resolution_y = 1080, 1920; Y.samples = 28; Y.denoising_quality = "HIGH"; Y.denoising_prefilter = "ACCURATE"
-    draft = "draft" in sys.argv
+    os.makedirs("st", exist_ok=True); draft = "draft" in sys.argv
     if draft: S.render.resolution_percentage = 34; Y.samples = 8
-    for ep in [a for a in sys.argv[1:] if a != "draft"] or COVERS:
-        fn, words, part = COVERS[ep]; raw = f"st/cover_{ep}.jpg"
+    for ep in [a for a in sys.argv[1:] if a not in ("draft", "covers")] or covers:
+        os.makedirs(f"../episodes/{ep}", exist_ok=True); fn, words, part = covers[ep]; raw = f"st/cover_{ep}.jpg"
         fn(); S.render.filepath = os.path.abspath(raw); bpy.ops.render.render(write_still=True)
         im = ImageEnhance.Color(Image.open(raw).convert("RGB").resize((1080, 1920)).point(lambda v: min(255, int(255 * (v / 255) ** .74)))).enhance(1.25)
         lettering(ImageEnhance.Contrast(im).enhance(1.08), words, part).save(f"st/draft_{ep}.jpg" if draft else f"../episodes/{ep}/cover.jpg", quality=90)
+
+
+if __name__ == "__main__": make(COVERS)
