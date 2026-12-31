@@ -17,10 +17,16 @@ School corridor at night, the door of Room 9 with its glass pane, the dark room 
 - The school is ordinary. Only Room 9 is wrong.
 - Nobody explains the room.
 - Spoken lines are English and short, because the subtitles are read on a phone.
-- Vertical 1080x1920, under 60 seconds.
+- Vertical 1080x1920, 15 to 25 seconds, fast cuts.
 - No gore. No children in danger.
 
 ## Episodes
 
 1. **The Voice in Room 9.** Bikash hears his own voice behind the locked door. The camera shows he went in at midnight and never came out, and that nobody is in the corridor now. His reflection smiles: "It's my turn to go home." The door opens by itself.
    Open question: what comes out, and who has been standing in the corridor?
+2. **The Camera Shows Two Guards.** Thapa sees a second Bikash behind him, waving. He turns and nobody is there. "Then which one are you?" Both look up at the camera and smile.
+   Open question: which one is real?
+3. **Do Not Close It.** A note says never to close Room 9 when it is open. He closes it. "Thank you. Now I'm on your side."
+   Open question: what was the open door for?
+4. **Goodnight, Bikash.** He says goodnight and something answers. On the phone Thapa says he left before her. He is inside Room 9; the other one walks home. "Help me. Please. Open the door." These are the first words of episode 1: the story is a loop.
+   Open question: how does anyone get out of the loop?
