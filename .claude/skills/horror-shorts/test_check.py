@@ -4,8 +4,8 @@ from pathlib import Path
 from check import cues, outliers, retention, story, title
 
 r = story((Path(__file__).parent / "example_story.txt").read_text())
-assert 52 <= r["seconds"] <= 59 and r["notes"] == [] and r["speakers"] == ["BIKASH", "THAPA"] and len(r["places"]) == 2, r
-r = story("INT. A - NIGHT\n" + "He waits.\n" * 3 + "BOB: " + "word " * 15 + "\nBob wakes up. It was a dream.")
+assert 13 <= r["seconds"] <= 17 and r["notes"] == [] and r["speakers"] == ["BIKASH", "THAPA"] and len(r["places"]) == 2, r
+r = story("INT. A - NIGHT\n" + "He waits.\n" * 2 + "BOB: " + "word " * 15 + "\nBob wakes up. It was a dream.")
 assert len(r["notes"]) == 4, r  # short, late first words, long line, resolved ending
 assert story("")["notes"]
 

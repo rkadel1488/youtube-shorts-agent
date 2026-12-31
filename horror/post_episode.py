@@ -2,6 +2,7 @@
 
     python horror/post_episode.py room_9 --dry-run
     python horror/post_episode.py room_9 --privacy public --instagram --facebook
+    python horror/post_episode.py next ...      # the first episode in queue.json that YouTube has not had
 
 An episode is a folder in horror/episodes/ with final.mp4 and meta.json.
 state/horror_posted.json remembers each platform, so a re-run only does what is missing.
@@ -50,14 +51,25 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
     return {"posted": done, "errors": errors}
 
 
+def next_episode(queue: list[str], state: dict) -> str | None:
+    """Only YouTube decides, so a broken Instagram login can't block the queue."""
+    return next((e for e in queue if "youtube" not in state.get(e, {})), None)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("episode", choices=sorted(d.parent.name for d in EPISODES.glob("*/meta.json")))
+    p.add_argument("episode", choices=["next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
     p.add_argument("--privacy", choices=["unlisted", "private", "public"], default="unlisted")
     p.add_argument("--instagram", action="store_true")
     p.add_argument("--facebook", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    if a.episode == "next":
+        a.episode = next_episode(json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8")),
+                                 json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {})
+        if a.episode is None:
+            print("::warning::The horror queue is empty: nothing was posted today. Add an episode to horror/queue.json.")
+            sys.exit(0)
     platforms = [n for n in ("instagram", "facebook") if getattr(a, n)]
     if a.dry_run:
         def fake_upload(**k): print("YouTube:", k); return "dry-run"

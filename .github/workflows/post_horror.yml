@@ -1,12 +1,14 @@
 name: Post Horror Episode
 
 on:
+  schedule:
+    - cron: '17 13 * * *'   # every day at 19:02 in Nepal: the next episode in horror/queue.json
   workflow_dispatch:
     inputs:
       episode:
-        description: 'Folder name in horror/episodes'
+        description: 'Folder name in horror/episodes, or next'
         required: true
-        default: 'room_9'
+        default: 'next'
       privacy:
         description: 'YouTube privacy (Instagram and Facebook posts are always public)'
         type: choice
@@ -49,12 +51,12 @@ jobs:
           printf '%s' "$TOKEN" > youtube_token.json
       - name: Post
         env:
-          EPISODE: ${{ inputs.episode }}
-          PRIVACY: ${{ inputs.privacy }}
+          EPISODE: ${{ inputs.episode || 'next' }}
+          PRIVACY: ${{ inputs.privacy || 'public' }}
         run: >
           python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
-          ${{ inputs.instagram && '--instagram' || '' }}
-          ${{ inputs.facebook && '--facebook' || '' }}
+          ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
+          ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
       - name: Remember what was posted
         if: always()
         run: |

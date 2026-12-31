@@ -15,4 +15,4 @@ Each one puts something wrong in the first three seconds. "Dies when" is how it 
 | The habit | a routine that breaks once | he counts eleven steps; tonight there are twelve | the routine takes too long |
 | The gift | an object that should not exist | his own name badge, old and rusted | its history is told |
 
-Do not use the same opening in two episodes running. Episode 1 used The wrong voice.
+Do not use the same opening in two episodes running. Episode 1 used The wrong voice, 2 The extra one, 3 The rule, 4 The late reply.

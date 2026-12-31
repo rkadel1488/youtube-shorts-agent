@@ -27,8 +27,9 @@ python3 check.py retention retention.csv --length 56 --subs subs.ass
    - Does one fact change the meaning of what came before? If it can be cut without loss, there is no turn.
    - Does the last image raise a question instead of answering it?
    - Can every shot be made with the sets and moves that exist? Name anything new that must be built.
-4. Fear comes from sound, waiting and a wrong detail. No gore, no harm to children, no real people or real tragedies.
-5. Show the whole script and wait for a yes before rendering.
+4. Keep it fast: 15 to 25 seconds, the first line inside half a second, a new shot about every 2 seconds, no walking or waiting that adds nothing. The owner found episode 1 (56 s) too slow.
+5. Fear comes from sound, waiting and a wrong detail. No gore, no harm to children, no real people or real tragedies.
+6. Show the whole script and wait for a yes before rendering, unless the user already asked for finished episodes.
 
 ## 2. Title and cover
 
@@ -39,15 +40,17 @@ Write eight titles, run each through `check.py title` with its cover words, show
 Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` has the setup). If the repo is not here, use the Room_9_character_kit zip, or ask for one of the two.
 
 - `cast.py` holds the faces. Import it; do not edit `LOOK`, or the characters stop matching earlier episodes. A new character is a new entry.
-- Copy `film.py` for the new episode. Reuse its sets, then change shots, voice cues and timings.
-- Render one still per shot and look at each before the full render, which takes about an hour on 2 cores.
+- Work like `episodes.py`: lines go in `voices.py`, shots and timings in `EPISODES`, sounds in `effects` of `mix.py`. Run `voices.py`, then `episodes.py cctv`, `still`, `render`, `finish`. `film.py` holds the sets and camera helpers.
+- Render one still per shot and look at each before the full render, about 20 minutes an episode on 2 cores.
 - Check the finished film: speech against the script, subtitles, first and last frame.
 
-Save it as `horror/episodes/<name>/final.mp4` with `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`).
+Save it as `horror/episodes/<name>/final.mp4` with `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`), and add `<name>` to `horror/queue.json`.
 
 ## 4. Post
 
-Never post without a yes to that episode, that privacy setting and those platforms. Posting is the **Post Horror Episode** workflow: unlisted on YouTube first, public only after the user has watched it. Instagram and Facebook are always public. Horror does not belong on a channel made for children: if the channel has kids' videos, say so and stop.
+Never post without a yes to that episode, that privacy setting and those platforms. **Post Horror Episode** posts the next episode in `horror/queue.json` every day at 19:02 Nepal time, publicly, to YouTube, Instagram and Facebook. Adding an episode to the queue is therefore publishing it: get the yes first. The channel also has kids' cartoons; the owner knows and chose to post there, so do not ask again, but keep `MADE_FOR_KIDS` false.
+
+Hashtags: three to five that describe the video, because hashtags and tags label a video and do not make it spread. The title, the first two seconds and people watching to the end matter more.
 
 After posting, add the episode and its open question to `bible.md`.
 
@@ -63,6 +66,6 @@ Ask for the audience-retention export from YouTube Studio. Run `check.py retenti
 
 ## 7. Week plan
 
-Ask how many hours there are. An episode costs about an hour of rendering plus the writing. One good episode a week beats three thin ones. Give a table: day, episode, opening used, what must be built.
+Ask how many hours there are. An episode costs about 20 minutes of rendering plus the writing. One good episode a week beats three thin ones. Give a table: day, episode, opening used, what must be built.
 
 Never invent a number, a view count or a result.
