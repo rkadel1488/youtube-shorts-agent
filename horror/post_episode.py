@@ -1,7 +1,7 @@
-"""Post a finished horror episode to YouTube, and optionally Instagram / Facebook.
+"""Post a finished horror episode to YouTube, and optionally Instagram / Facebook / TikTok.
 
     python horror/post_episode.py room_9 --dry-run
-    python horror/post_episode.py room_9 --privacy public --instagram --facebook
+    python horror/post_episode.py room_9 --privacy public --instagram --facebook --tiktok
     python horror/post_episode.py next ...      # the first episode in queue.json that YouTube has not had
 
 An episode is a folder in horror/episodes/ with final.mp4, cover.jpg and meta.json.
@@ -20,7 +20,8 @@ EPISODES = ROOT / "horror" / "episodes"
 STATE = ROOT / "state" / "horror_posted.json"
 
 
-def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, state_path: Path = STATE) -> dict:
+def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, state_path: Path = STATE,
+         tiktok=None) -> dict:
     meta = json.loads((EPISODES / episode / "meta.json").read_text(encoding="utf-8"))
     video, cover = EPISODES / episode / "final.mp4", EPISODES / episode / "cover.jpg"
     # Instagram fetches the cover from an address: this repo is public, so its own copy will do
@@ -45,6 +46,10 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
         if name in done:
             continue
         try:
+            if name == "tiktok":
+                done[name] = tiktok(video, caption, os.getenv("BUFFER_API_KEY", ""))
+                save()
+                continue
             r = crosspost(video, caption, access_token=os.getenv("IG_ACCESS_TOKEN", ""),
                           post_to_instagram=name == "instagram", post_to_facebook=name == "facebook",
                           cover_path=cover, cover_url=cover_url)
@@ -95,6 +100,7 @@ if __name__ == "__main__":
     p.add_argument("--instagram", action="store_true")
     p.add_argument("--facebook", action="store_true")
     p.add_argument("--gap", type=float, default=0, help="with next: do nothing if an episode went out less than this many hours ago")
+    p.add_argument("--tiktok", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     queue = json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8"))
@@ -107,17 +113,19 @@ if __name__ == "__main__":
         if a.episode is None:
             print("::warning::The horror queue is empty: nothing was posted today. Add an episode to horror/queue.json.")
             sys.exit(0)
-    platforms = [n for n in ("instagram", "facebook") if getattr(a, n)]
+    platforms = [n for n in ("instagram", "facebook", "tiktok") if getattr(a, n)]
     if a.dry_run:
         def fake_upload(**k): print("YouTube:", k); return "dry-run"
         def fake_cross(video, caption, **k): print("Meta:", caption); return {n: "posted" for n in platforms} | {f"{n}_id": "dry-run" for n in platforms}
+        def fake_tiktok(video, caption, key): print("TikTok:", caption); return "dry-run"
         import tempfile
         with tempfile.TemporaryDirectory() as t:
-            result = post(a.episode, a.privacy, platforms, fake_upload, fake_cross, Path(t) / "s.json")
+            result = post(a.episode, a.privacy, platforms, fake_upload, fake_cross, Path(t) / "s.json", fake_tiktok)
     else:
         from agents.instagram_agent import crosspost
+        from agents.tiktok_agent import post_tiktok
         from agents.upload_agent import upload_thumbnail, upload_video
-        result = post(a.episode, a.privacy, platforms, upload_video, crosspost)
+        result = post(a.episode, a.privacy, platforms, upload_video, crosspost, tiktok=post_tiktok)
         for e in set_covers(queue, upload_thumbnail):
             print(f"::warning::YouTube did not take the cover of {e}. Custom covers need a phone-verified channel: youtube.com/verify")
     print(json.dumps(result, indent=2))
