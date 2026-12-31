@@ -104,7 +104,7 @@ def h3(t, d): dark(t, d, .02, .10, True, op=talk("e4c", t - .08), lid=max(-.4, b
 def h4(t, d): dark(t, d, .12, .24, True, op=.18 * E(t, 1.5, 2), lid=max(-.3 - .6 * E(t, 1.3, 1.9), blink(t, .6)), brow=(.5 + .6 * E(t, 1.3, 1.9), .9), smile=-.2 - .25 * E(t, 1.4, 2), look=(-14 * E(t, 1.7, 2.1), 0))
 def inside(t, d, cue, a, b, shake=0, **k):
     base("c", False, True); n_(False, 0); refl(1); B.pose(loc=(-.3, 1.5, 0), rz=90); hold_torch((1.45, 1.3, 1.0), .25); key.data.energy = 0
-    G.pose(loc=(2.10 - .10 * E(t, 0, d), 1.6 + shake * math.sin(t * 38) * .012, 0), rz=-90, op=talk(cue, t - .1), **k); glasscam(t, d, a, b); hinge.rotation_euler[2] = D(shake * .5 * math.sin(t * 38))
+    G.pose(loc=(2.10 - .10 * E(t, 0, d), 1.6 + shake * math.sin(t * 38) * .012, 0), rz=-90, op=talk(cue, t - .1) if cue else 0, **k); glasscam(t, d, a, b); hinge.rotation_euler[2] = D(shake * .5 * math.sin(t * 38))
 def h5(t, d): inside(t, d, "e4e", -1.2, -.5, 1, lid=-.8, brow=(.9, 1), smile=-.35, look=(0, -8))
 def h6(t, d):
     base("c"); n_(False, 0); u = E(t, .75, 1.25); B.pose(loc=(-.10, 2.3 + .95 * t, 0), rz=180, walk=.95 * t / .72, step=.18, head=(0, 8 * u, 78 * u), look=(16 * u, 0), op=talk("e4f", t - .35) * u, rh=(-.17, -.33, .95), **SMILE); ph(0); hold_torch((.2, 9, .3)); key.data.energy = 0; under(B, 5 * u)
@@ -244,12 +244,12 @@ def cctv():
     cd.sensor_fit = "AUTO"; S.render.resolution_x, S.render.resolution_y = size; Y.samples = 6
 
 
-def tape(name, second="3"):
+def tape(name, second="3", label="CAM 04  CORRIDOR"):
     """render the view as the school's old camera sees it"""
     S.render.filepath = os.path.abspath("cctv_raw.jpg"); bpy.ops.render.render(write_still=True)
     im = ImageOps.colorize(ImageOps.autocontrast(Image.open("cctv_raw.jpg").convert("L"), cutoff=1), (4, 14, 12), (170, 235, 215)); dr = ImageDraw.Draw(im)
     for y in range(0, im.height, 4): dr.line((0, y, im.width, y), fill=(8, 22, 20))
-    ft = ImageFont.truetype("DejaVuSansMono-Bold.ttf", 44); dr.text((34, 26), "CAM 04  CORRIDOR", font=ft, fill=(225, 255, 245)); dr.text((34, im.height - 78), "00:52:0" + second, font=ft, fill=(225, 255, 245)); im.save(f"cctv_{name}.png")
+    ft = ImageFont.truetype("DejaVuSansMono-Bold.ttf", 44); dr.text((34 if "04" in label else 205, 26), label, font=ft, fill=(225, 255, 245)); dr.text((34 if "04" in label else 205, im.height - 78), "00:52:0" + second, font=ft, fill=(225, 255, 245)); im.save(f"cctv_{name}.png")
 
 
 def main(series, lines=None, sounds=None, pictures=None, phone=()):
