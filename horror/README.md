@@ -6,7 +6,7 @@ Short 3D animated horror films with a fixed cast. Rendered in Blender, posted wi
 
 **Post one by hand:** Actions > Post Horror Episode > Run workflow. By hand it starts as unlisted on YouTube only; tick Instagram or Facebook to add them. A re-run skips platforms that already have the episode (`state/horror_posted.json`).
 
-**Add one:** put `final.mp4` (1080x1920) and `meta.json` in `horror/episodes/<name>/`, then its name in `horror/queue.json`.
+**Add one:** put `final.mp4` (1080x1920), `cover.jpg` (1080x1920) and `meta.json` in `horror/episodes/<name>/`, then its name in `horror/queue.json`.
 
 **Make one:** `horror/studio/`. `cast.py` builds Bikash and Principal Thapa with the same faces every time; `film.py` holds the sets, shots and camera of Room 9 and is the starting point for the next film. `episodes.py`, `voices.py` and `mix.py` make episodes 2 to 5 at the faster pace. A series is 5 episodes of at least 35 seconds; `episodes.py` refuses a shorter one.
 

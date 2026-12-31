@@ -113,13 +113,14 @@ def _cleanup_github(release_id: int, tag: str) -> None:
 
 # ── Instagram Graph API publish flow ──────────────────────────────────────────
 
-def _create_container(ig_user_id: str, access_token: str, video_url: str, caption: str) -> str:
-    thumb_offset = os.getenv("IG_THUMB_OFFSET_MS", "2000")
+def _create_container(ig_user_id: str, access_token: str, video_url: str, caption: str,
+                      cover_url: str | None = None) -> str:
+    cover = {"cover_url": cover_url} if cover_url else {"thumb_offset": os.getenv("IG_THUMB_OFFSET_MS", "2000")}
     r = requests.post(
         f"{GRAPH}/{ig_user_id}/media",
         data={"media_type": "REELS", "video_url": video_url,
               "caption": caption[:2200], "share_to_feed": "true",
-              "thumb_offset": thumb_offset, "access_token": access_token},
+              **cover, "access_token": access_token},
         timeout=60,
     )
     data = r.json()
@@ -159,16 +160,31 @@ def _publish(ig_user_id: str, access_token: str, container_id: str) -> str:
     return data["id"]
 
 
-def post_instagram(access_token: str, ig_user_id: str, video_url: str, caption: str) -> str:
+def post_instagram(access_token: str, ig_user_id: str, video_url: str, caption: str,
+                   cover_url: str | None = None) -> str:
     log.info("Creating IG media container...")
-    container = _create_container(ig_user_id, access_token, video_url, caption)
+    container = _create_container(ig_user_id, access_token, video_url, caption, cover_url)
     _wait_until_ready(container, access_token)
     media_id = _publish(ig_user_id, access_token, container)
     log.info("Instagram Reel published: media id %s", media_id)
     return media_id
 
 
-def post_facebook(page_id: str, page_token: str, video_path: Path, description: str) -> str:
+def _set_facebook_cover(video_id: str, page_token: str, cover_path: Path) -> None:
+    """Best effort: the Reel is already live, so a refused cover only leaves a warning."""
+    try:
+        with open(cover_path, "rb") as f:
+            r = requests.post(f"{GRAPH}/{video_id}/thumbnails",
+                              data={"is_preferred": "true", "access_token": page_token},
+                              files={"source": f}, timeout=60)
+        if not r.ok:
+            log.warning("Facebook cover refused (non-fatal): %s", r.text[:300])
+    except Exception as exc:
+        log.warning("Facebook cover failed (non-fatal): %s", exc)
+
+
+def post_facebook(page_id: str, page_token: str, video_path: Path, description: str,
+                  cover_path: Path | None = None) -> str:
     """Publish a genuine Facebook Reel via the dedicated video_reels endpoint.
 
     /{page-id}/videos creates a regular Video post that Facebook may LABEL
@@ -209,11 +225,14 @@ def post_facebook(page_id: str, page_token: str, video_path: Path, description: 
     if finish.get("success") is False or "error" in finish:
         raise RuntimeError(f"Reel publish failed: {finish.get('error', finish)}")
     log.info("Facebook Reel published (native Reels feed): video id %s", video_id)
+    if cover_path:
+        _set_facebook_cover(video_id, page_token, cover_path)
     return video_id
 
 
 def crosspost(video_path: Path, caption: str, access_token: str,
-              post_to_instagram: bool = True, post_to_facebook: bool = True) -> dict:
+              post_to_instagram: bool = True, post_to_facebook: bool = True,
+              cover_path: Path | None = None, cover_url: str | None = None) -> dict:
     """Resolve this account's Page/IG ids fresh, then publish independently.
 
     Returns e.g. {"instagram": "posted", "instagram_id": "...",
@@ -237,7 +256,7 @@ def crosspost(video_path: Path, caption: str, access_token: str,
             video_url, release_id = _host_on_github(video_path, tag)
             try:
                 results["instagram_id"] = post_instagram(
-                    access_token, account["ig_user_id"], video_url, caption)
+                    access_token, account["ig_user_id"], video_url, caption, cover_url)
                 results["instagram"] = "posted"
             except Exception as exc:
                 log.warning("Instagram post failed (non-fatal): %s", exc)
@@ -248,7 +267,7 @@ def crosspost(video_path: Path, caption: str, access_token: str,
         if post_to_facebook and account["page_id"]:
             try:
                 results["facebook_id"] = post_facebook(
-                    account["page_id"], account["page_token"], video_path, caption)
+                    account["page_id"], account["page_token"], video_path, caption, cover_path)
                 results["facebook"] = "posted"
             except Exception as exc:
                 log.warning("Facebook post failed (non-fatal): %s", exc)

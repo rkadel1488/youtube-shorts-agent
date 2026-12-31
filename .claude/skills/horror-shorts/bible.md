@@ -32,3 +32,7 @@ School corridor at night, the door of Room 9 with its glass pane, the dark room 
    Open question: who will know the difference?
 5. **One Question.** Thapa stands between two Bikashes and asks what the note said. The one outside says never open, the one inside says never close. She lets the real one out and the other is gone. Then his phone rings: Thapa, in her office, sees him on the camera. "Who is that woman beside you?" The one in the corridor smiles.
    Series ends. Bikash is out, the thing from Room 9 now has Thapa's face, and the real Thapa is in her office.
+
+## Series 2, The Lost Box, written and not filmed
+
+Scripts in `horror/stories/lost_box/`. A box outside Room 9 says LOST, "take only what is yours". Each night it holds one thing: an old badge, broken glasses, a key to door 10, a ringing phone, nothing.

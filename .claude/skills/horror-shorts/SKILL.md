@@ -7,7 +7,7 @@ description: Plan, write, check, make and post 3D animated horror Shorts with th
 
 One idea to a finished, posted episode with the same faces every time. Pick the job from the request; for "make the next episode", do jobs 1 to 4 in order.
 
-Read `bible.md` first, every time: cast, voices, world rules, what already happened. Never contradict it. Openings to choose from are in `openings.md`.
+Read `bible.md` first, every time: cast, voices, world rules, what already happened. Never contradict it. Openings to choose from are in `openings.md`; what the big ones in this niche have in common is in `research.md`.
 
 `check.py` runs on plain Python 3. Its limits are rules of thumb, not a prediction of views; say so when you quote a result.
 
@@ -34,7 +34,9 @@ python3 check.py retention retention.csv --length 56 --subs subs.ass
 
 ## 2. Title and cover
 
-Write eight titles, run each through `check.py title` with its cover words, show the best three with what is wrong with each. The cover words say something the title does not. Never give away the turn. Write the description so its first line works alone.
+Write eight titles, run each through `check.py title` with its cover words, show the best three with what is wrong with each. The cover words say something the title does not. Never give away the turn. End the title with `Part 2` and so on.
+
+The cover is `cover.jpg`, 1080x1920, made with `covers.py`: one or two large faces with the scare in plain sight above the words, 2 to 4 words in Anton, red, yellow or white with a black edge, a red PART label, nothing that matters in the top or bottom 250 pixels. Look at `python covers.py draft <name>` first. The workflow sets it on YouTube, Instagram and Facebook. Write the description so its first line works alone.
 
 ## 3. Film
 
@@ -45,7 +47,7 @@ Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` ha
 - Render one still per shot and look at each before the full render, about 45 minutes an episode on 2 cores.
 - Check the finished film: speech against the script, subtitles, first and last frame.
 
-Save it as `horror/episodes/<name>/final.mp4` with `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`), and add `<name>` to `horror/queue.json`.
+Save it as `horror/episodes/<name>/final.mp4` with `cover.jpg` and `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`), and add `<name>` to `horror/queue.json`.
 
 ## 4. Post
 
