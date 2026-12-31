@@ -4,13 +4,14 @@
     python horror/post_episode.py room_9 --privacy public --instagram --facebook
     python horror/post_episode.py next ...      # the first episode in queue.json that YouTube has not had
 
-An episode is a folder in horror/episodes/ with final.mp4 and meta.json.
+An episode is a folder in horror/episodes/ with final.mp4, cover.jpg and meta.json.
 state/horror_posted.json remembers each platform, so a re-run only does what is missing.
 """
 import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +22,10 @@ STATE = ROOT / "state" / "horror_posted.json"
 
 def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, state_path: Path = STATE) -> dict:
     meta = json.loads((EPISODES / episode / "meta.json").read_text(encoding="utf-8"))
-    video = EPISODES / episode / "final.mp4"
+    video, cover = EPISODES / episode / "final.mp4", EPISODES / episode / "cover.jpg"
+    # Instagram fetches the cover from an address: this repo is public, so its own copy will do
+    where = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_SHA")
+    cover_url = f"https://raw.githubusercontent.com/{where[0]}/{where[1]}/horror/episodes/{episode}/cover.jpg" if all(where) else None
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     done = state.setdefault(episode, {})
 
@@ -41,7 +45,8 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
             continue
         try:
             r = crosspost(video, caption, access_token=os.getenv("IG_ACCESS_TOKEN", ""),
-                          post_to_instagram=name == "instagram", post_to_facebook=name == "facebook")
+                          post_to_instagram=name == "instagram", post_to_facebook=name == "facebook",
+                          cover_path=cover, cover_url=cover_url)
             if r.get(name) != "posted":
                 raise RuntimeError(r.get(name, "nothing was posted"))
             done[name] = r[f"{name}_id"]
@@ -49,6 +54,27 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
         except Exception as exc:
             errors[name] = str(exc)
     return {"posted": done, "errors": errors}
+
+
+def set_covers(queue: list[str], set_cover, state_path: Path = STATE, wait=time.sleep) -> list[str]:
+    """Give every posted Short its cover, older ones too. Returns the episodes YouTube refused.
+
+    YouTube keeps a Short's cover only once it has processed the video, and our login may only
+    upload, not ask how far that is.
+    shortcut: a fixed 5 minutes, enough for a Short; ask processingDetails if the login ever gets a read scope
+    """
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    todo = [e for e in queue if "youtube" in state.get(e, {}) and "cover" not in state[e]]
+    if todo:
+        wait(300)
+    refused = []
+    for e in todo:
+        if set_cover(state[e]["youtube"], EPISODES / e / "cover.jpg"):
+            state[e]["cover"] = True
+            state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        else:
+            refused.append(e)
+    return refused
 
 
 def next_episode(queue: list[str], state: dict) -> str | None:
@@ -64,8 +90,9 @@ if __name__ == "__main__":
     p.add_argument("--facebook", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    queue = json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8"))
     if a.episode == "next":
-        a.episode = next_episode(json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8")),
+        a.episode = next_episode(queue,
                                  json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {})
         if a.episode is None:
             print("::warning::The horror queue is empty: nothing was posted today. Add an episode to horror/queue.json.")
@@ -79,7 +106,9 @@ if __name__ == "__main__":
             result = post(a.episode, a.privacy, platforms, fake_upload, fake_cross, Path(t) / "s.json")
     else:
         from agents.instagram_agent import crosspost
-        from agents.upload_agent import upload_video
+        from agents.upload_agent import upload_thumbnail, upload_video
         result = post(a.episode, a.privacy, platforms, upload_video, crosspost)
+        for e in set_covers(queue, upload_thumbnail):
+            print(f"::warning::YouTube did not take the cover of {e}. Custom covers need a phone-verified channel: youtube.com/verify")
     print(json.dumps(result, indent=2))
     sys.exit(1 if result["errors"] else 0)

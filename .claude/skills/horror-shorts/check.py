@@ -17,8 +17,8 @@ from pathlib import Path
 
 LINE = re.compile(r"^([A-Z][A-Z .']*?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$")
 WORD = re.compile(r"[\w']+")
-# shortcut: timing fitted by hand to the fast cut of episodes 2 to 4, refit when the pace changes
-WORDS_PER_S, GAP_S, ACTION_S = 3.3, 0.35, 1.4
+# shortcut: timing fitted by hand to the cut of episodes 2 to 5, refit when the pace changes
+WORDS_PER_S, GAP_S, ACTION_S = 3.3, 0.65, 1.4
 
 
 def story(text):
@@ -42,10 +42,10 @@ def story(text):
         t += n / WORDS_PER_S + GAP_S
     if last is None:
         return {"seconds": 0, "notes": ["the story is empty"]}
-    if t > 30:
-        notes.append(f"about {t:.0f} s long, the owner wants it fast: cut {t - 25:.0f} s")
-    elif t < 10:
-        notes.append(f"about {t:.0f} s long, too short for a turn and an ending")
+    if t > 50:
+        notes.append(f"about {t:.0f} s long, cut {t - 45:.0f} s")
+    elif t < 35:
+        notes.append(f"about {t:.0f} s long, the owner wants at least 35 s")
     if first is None:
         notes.append("nobody speaks: fine if the pictures carry it, but the first sound must be wrong")
     elif first > 2:
