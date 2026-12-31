@@ -26,7 +26,8 @@ env/
 Thumbs.db
 
 # Claude Code session files
-.claude/
+.claude/*
+!.claude/skills/
 
 # Node.js
 node_modules/

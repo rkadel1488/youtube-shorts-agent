@@ -1,0 +1,26 @@
+# Series bible: Room 9
+
+## Cast (built by `horror/studio/cast.py`)
+
+| Who | Looks | Voice | Is |
+|---|---|---|---|
+| Bikash, 28 | navy guard uniform and cap, thin moustache, wide brown eyes | Kokoro `hm_omega`, uneasy and low | the night guard; polite, talks himself out of being afraid |
+| Principal Thapa | maroon blazer, round glasses, hair in a bun, gold earrings | Kokoro `hf_alpha`, slow and exact | the principal; watches the cameras at night, says less than she knows |
+| The one in the glass | Bikash's face, lit cold from below, smiles too wide | Bikash's voice with a long echo | was inside Room 9 |
+
+## Sets
+
+School corridor at night, the door of Room 9 with its glass pane, the dark room behind it, the principal's office with the monitor.
+
+## Rules
+
+- The school is ordinary. Only Room 9 is wrong.
+- Nobody explains the room.
+- Spoken lines are English and short, because the subtitles are read on a phone.
+- Vertical 1080x1920, under 60 seconds.
+- No gore. No children in danger.
+
+## Episodes
+
+1. **The Voice in Room 9.** Bikash hears his own voice behind the locked door. The camera shows he went in at midnight and never came out, and that nobody is in the corridor now. His reflection smiles: "It's my turn to go home." The door opens by itself.
+   Open question: what comes out, and who has been standing in the corridor?

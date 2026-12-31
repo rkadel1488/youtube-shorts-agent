@@ -1,0 +1,68 @@
+---
+name: horror-shorts
+description: Plan, write, check, make and post 3D animated horror Shorts with the fixed Room 9 cast. Use for a new horror episode or story, horror titles, what to post next, what works in horror Shorts, or why viewers left.
+---
+
+# Horror Shorts
+
+One idea to a finished, posted episode with the same faces every time. Pick the job from the request; for "make the next episode", do jobs 1 to 4 in order.
+
+Read `bible.md` first, every time: cast, voices, world rules, what already happened. Never contradict it. Openings to choose from are in `openings.md`.
+
+`check.py` runs on plain Python 3. Its limits are rules of thumb, not a prediction of views; say so when you quote a result.
+
+```bash
+python3 check.py story story.txt
+python3 check.py title "The Voice in Room 9" --cover "WHO IS INSIDE?"
+python3 check.py outliers videos.json --min 2
+python3 check.py retention retention.csv --length 56 --subs subs.ass
+```
+
+## 1. Story
+
+1. Offer three one-line ideas, each on a different opening from `openings.md`. One should answer the last episode's open question. Let the user pick.
+2. Write it as a script, in the form of `example_story.txt`: a heading per place, action lines, `NAME: words`, `NAME (O.S.): words` for a voice we do not see.
+3. Run `check.py story` and fix what it flags. Then answer these yourself, because no script can:
+   - Is something wrong within the first three seconds, seen or heard?
+   - Does one fact change the meaning of what came before? If it can be cut without loss, there is no turn.
+   - Does the last image raise a question instead of answering it?
+   - Can every shot be made with the sets and moves that exist? Name anything new that must be built.
+4. Fear comes from sound, waiting and a wrong detail. No gore, no harm to children, no real people or real tragedies.
+5. Show the whole script and wait for a yes before rendering.
+
+## 2. Title and cover
+
+Write eight titles, run each through `check.py title` with its cover words, show the best three with what is wrong with each. The cover words say something the title does not. Never give away the turn. Write the description so its first line works alone.
+
+## 3. Film
+
+Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` has the setup). If the repo is not here, use the Room_9_character_kit zip, or ask for one of the two.
+
+- `cast.py` holds the faces. Import it; do not edit `LOOK`, or the characters stop matching earlier episodes. A new character is a new entry.
+- Copy `film.py` for the new episode. Reuse its sets, then change shots, voice cues and timings.
+- Render one still per shot and look at each before the full render, which takes about an hour on 2 cores.
+- Check the finished film: speech against the script, subtitles, first and last frame.
+
+Save it as `horror/episodes/<name>/final.mp4` with `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`).
+
+## 4. Post
+
+Never post without a yes to that episode, that privacy setting and those platforms. Posting is the **Post Horror Episode** workflow: unlisted on YouTube first, public only after the user has watched it. Instagram and Facebook are always public. Horror does not belong on a channel made for children: if the channel has kids' videos, say so and stop.
+
+After posting, add the episode and its open question to `bible.md`.
+
+## 5. What works in the niche
+
+Collect at least four recent videos from each of three or more horror Shorts channels, from public pages only:
+`yt-dlp --flat-playlist -J https://www.youtube.com/@CHANNEL/shorts`
+Make a list of `{"channel","title","views","url"}` and run `check.py outliers`. It ranks each video against its own channel's median, so a big channel does not win by size. Report the top five, the one thing they share, and one idea the current cast could film. Take the pattern, never another creator's story.
+
+## 6. Why viewers left
+
+Ask for the audience-retention export from YouTube Studio. Run `check.py retention` with the episode's subtitles so each drop shows the line being spoken. Name the single biggest leak and one change for the next episode.
+
+## 7. Week plan
+
+Ask how many hours there are. An episode costs about an hour of rendering plus the writing. One good episode a week beats three thin ones. Give a table: day, episode, opening used, what must be built.
+
+Never invent a number, a view count or a result.
