@@ -103,12 +103,12 @@ PICTURES = {"screens": {
     "five_far": (F5, lambda: hall((-.45, 5.4, 4))), "five_mid": (F5, lambda: hall((-.45, 3.0, 4))), "five_face": (F5, face_)}}
 
 
-def v1(): room5("T", True); C((O - .10, -.95, 1.42), (O - .13, .75, 1.06), 34); vis([cold], True); under(G, 14); lamp2 = okey; T.pose(loc=(O + .14, .47, -.15), lean=(6, 0), rh=(-.17, -.36, .86), **TE, head=(2, 3, 0), look=(-18, 0), op=.2, **SCARED); G.pose(loc=(O - .36, .98, -.02), rz=8, **THING, head=(2, 12, 0))
+def v1(): room5("T", True); C((O - .04, -1.10, 1.42), (O - .06, .75, 1.07), 33); vis([cold], True); under(G, 14); lamp2 = okey; T.pose(loc=(O + .14, .47, -.15), lean=(6, 0), rh=(-.17, -.36, .86), **TE, head=(2, 3, 0), look=(-18, 0), op=.2, **SCARED); G.pose(loc=(O - .36, .98, -.02), rz=8, **THING, head=(2, 12, 0))
 def v2(): walked(1.5, 3, None, "G", (-.50, 1.7, 12)); B.pose(loc=(.04, 1.0, 0), rh=(-.17, -.33, 1.0), look=(0, 0), head=(0, 4, 0), op=.45, **EAR, **SCARED); ph(1); under(G, 10); C((.02, -.62, 1.46), (-.16, 1.0, 1.21), 34)
 def v3(): office(1, None, 1, lid=-1, brow=(1.2, 1), smile=-.5); T.pose(loc=(O, .47, -.15), lean=(8, 0), rh=(-.17, -.36, .86), **TE, head=(2, 3, 0), op=.1, **SCARED); under(T, 9); vis([cold], True); C((O - .06, -.72, 1.34), (O + .03, .4, 1.10), 37)
 def v4(): inside_(1, 2, None, 0, .5, 0, lid=-.9, brow=(-.3, -.6), smile=1, grin=.85); refl(1.6); C((.72, 1.42, 1.43), (2.0, 1.6, 1.17), 38)
 def v5(): to_us(1, 1, None, z=.7, **hush); under(B, 8); C((0, -.10, 1.44), (0, 1.0, 1.23), 37)
 COVERS = {
-    "camera_five": (v1, [("DON'T", RED), ("TURN!", WHITE)], 1), "ten_seconds": (v2, [("10 SECONDS", YELLOW), ("LEFT!", WHITE)], 2), "do_not_blink": (v3, [("DON'T", WHITE), ("BLINK!", RED)], 3),
+    "camera_five": (v1, [("MADAM...", WHITE), ("THAT'S YOU!", RED)], 1), "ten_seconds": (v2, [("10 SECONDS", YELLOW), ("LEFT!", WHITE)], 2), "do_not_blink": (v3, [("DON'T", WHITE), ("BLINK!", RED)], 3),
     "find_the_camera": (v4, [("HE SEES", WHITE), ("YOU!", RED)], 4), "you_are_watching": (v5, [("BEHIND", WHITE), ("YOU!", RED)], 5)}
 if __name__ == "__main__": run("k", SERIES, PICTURES, COVERS)

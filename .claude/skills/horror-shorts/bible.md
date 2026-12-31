@@ -53,3 +53,22 @@ Stands on its own. The guard signs a register every hour. Lines in `horror/studi
 4. **Every Guard Had My Name** (`same_name`). 1987 to 2026, always Bikash. "They needed five." "How many are there now?" "Four."
 5. **How Long Has She Been Here?** (`sign_out`). He signs everyone out with his inked hand. The last page: PRINCIPAL, Thapa, since 1987. "I never left."
    Open question: what is Thapa?
+
+## Series 4, Three in the Photo, five episodes, complete
+
+`horror/studio/photo.py`. A photograph taken that evening shows a third person.
+
+1. `third_person`: "Who took this photo?" "I thought you did." The third one comes closer. 2. `one_step_closer`: face down it knocks; turned over, he is gone. "Because I am out." 3. `not_in_photo`: Bikash is only a torch in the air. "Because I am inside the photo." 4. `behind_the_glass`: the glass breaks, he is out, she is in. 5. `smile_please`: he photographs the one who took the first picture. The photo still holds Thapa: "Then who am I?"
+
+## Series 5, Camera 5, five episodes, complete
+
+`horror/studio/camera5.py`. The school has four cameras.
+
+1. `camera_five`: the woman on camera five is Thapa. 2. `ten_seconds`: it runs ahead. "Three. Two." "One." 3. `do_not_blink`: he moves when nobody watches. 4. `find_the_camera`: "I am camera five." He shows it to "the ones who are watching this now". 5. `you_are_watching`: Bikash speaks to the viewer. "He is behind you."
+
+## Series 6, Five Rules of the Night, five episodes, complete
+
+`horror/studio/rules.py`. One rule an episode.
+
+1. When you stop, the footsteps must stop. 2. If madam smiles, she is not madam. 3. Never turn around. 4. Do not read rule 5. 5. There is no night guard in this school: he is one of the guards before. In the morning Thapa asks the viewer, the new guard, whether the rules are clear, and smiles (rule 2).
+   Open question: how many guards were there?

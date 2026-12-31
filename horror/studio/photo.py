@@ -108,5 +108,5 @@ def v4(): madam_and(1, 2, None, (-.50, 1.65, 12), look=(-20, 0), **hush); under(
 def v5(): walked(1.5, 3, None, "U", (-.52, 1.7, 12)); vis(phone.children, False); B.pose(loc=(.04, 1.0, 0), rh=(-.17, -.33, 1.0), look=(-22, 0), head=(0, 5, 0), op=.2, **SCARED); under(U, 11); C((.02, -.62, 1.46), (-.18, 1.0, 1.20), 34)
 COVERS = {
     "third_person": (v1, [("WHO TOOK", WHITE), ("THIS PHOTO?", RED)], 1), "one_step_closer": (v2, [("HE IS", WHITE), ("CLOSER!", RED)], 2), "not_in_photo": (v3, [("LET ME", WHITE), ("OUT!", YELLOW)], 3),
-    "behind_the_glass": (v4, [("DON'T", RED), ("TURN!", WHITE)], 4), "smile_please": (v5, [("WHICH ONE", WHITE), ("IS REAL?", YELLOW)], 5)}
+    "behind_the_glass": (v4, [("HE IS NOT", WHITE), ("BIKASH!", RED)], 4), "smile_please": (v5, [("WHICH ONE", WHITE), ("IS REAL?", YELLOW)], 5)}
 if __name__ == "__main__": run("h", SERIES, PICTURES, COVERS)

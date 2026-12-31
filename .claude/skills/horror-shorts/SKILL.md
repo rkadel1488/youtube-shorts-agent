@@ -43,7 +43,7 @@ The cover is `cover.jpg`, 1080x1920, made with `covers.py`: one or two large fac
 Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` has the setup). If the repo is not here, use the Room_9_character_kit zip, or ask for one of the two.
 
 - `cast.py` holds the faces. Import it; do not edit `LOOK`, or the characters stop matching earlier episodes. A new character is a new entry.
-- Work like `register.py`, one file per series: shots and timings in `MINE`, sounds in `noises`, thumbnails in `COVERS`, lines in `lines_<series>.py`. Run the lines file, then `<series>.py plan`, `still`, `covers draft`. `film.py`, `episodes.py` and `lost_box.py` hold the sets, props and camera helpers.
+- Copy `rules.py`: a series is one table, a row per shot (look, voice, Hindi, English, options), plus `COVERS`. The looks are in `kit.py`. Run `<series>.py voices`, `photos` if it has pictures, `plan`, `still`, `covers draft`. Changing the order of rows renames the recordings, so delete that episode's `aud/` files and record again. `film.py`, `episodes.py` and `lost_box.py` hold the sets, props and camera helpers.
 - From series 2 on the lines are Hindi (Devanagari) with English subtitles, in the moods of `suspense.py`: `uneasy` Bikash, `cold` Thapa, `thing` and `her` whatever is not human. The owner wants suspense at a medium pace; slow was too slow. Never change series 1.
 - Render one still per shot and look at each before the full render. Then push a branch and run **Render Horror Episodes** on it with the series file: about 15 minutes for five episodes. Do not push to that branch while it runs.
 - Check the finished film: speech against the script, subtitles, first and last frame.

@@ -103,7 +103,7 @@ LOOKS["day"] = (by_day, .1)
 def v1(): walks(2.4, 3, None, 1.3); rowmates(0, [(-.55, 3.75, 8)], None, e=11); B.pose(loc=(.08, 2.9, 0), rh=(-.17, -.33, 1.0), look=(-22, 0), head=(0, 5, 0), op=.3, **SCARED); hold_torch((.4, 0, .6), .6); C((.02, 1.25, 1.48), (-.14, 2.9, 1.20), 34)
 def v2(): madam(2, 2, None, .3, True, 0); under(T, 12); T.pose(loc=(-.02, 1.0, 0), rz=0, head=(2, 12, 0), **THING); C((.02, -.42, 1.46), (-.02, 1.0, 1.20), 36)
 def v3(): walked(1.5, 3, None, "T", (-.52, 1.8, 12)); vis(phone.children, False); B.pose(loc=(.05, 1.0, 0), rh=(-.17, -.33, 1.0), look=(0, 0), head=(0, 4, 0), lid=.75, brow=(.6, 1), smile=-.5); under(T, 11); C((.02, -.62, 1.46), (-.16, 1.0, 1.21), 34)
-def v4(): sheet_(1, 1, None, "four"); C((BX, .06, 1.58), (BX, BY - .15, .88), 40); key.data.energy = 11
+def v4(): sheet_(1, 1, None, "four"); C((BX, .04, 1.68), (BX, BY - .10, .88), 40); key.data.energy = 11
 def v5(): fake(1, 2, None, .4); G.pose(loc=(-.36, 2.0, 0), rz=8, head=(0, 12, 0), **THING); vis(bik, True); B.pose(loc=(.30, 1.75, 0), rz=-4, rh=(-.17, -.33, 1.0), look=(-14, 0), op=.3, **SCARED); hold_torch((.6, -1, .6), .6); under(G, 11); lit(B, 4); C((.02, .10, 1.48), (.0, 1.8, 1.20), 34)
 COVERS = {
     "rule_one": (v1, [("WHO IS", WHITE), ("WALKING?", RED)], 1), "rule_two": (v2, [("SHE NEVER", WHITE), ("SMILES!", RED)], 2), "rule_three": (v3, [("DON'T", RED), ("TURN!", WHITE)], 3),
