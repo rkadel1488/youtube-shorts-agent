@@ -181,12 +181,12 @@ def k9(t, d):
     base("c", False, True); g = [t < s for s in (1.35, .95, .65, .35)]; rowmates(t, [(-.12, 1.7, 2), (.62, 2.5, -8), (-.66, 2.8, 8), (.22, 3.5, -2)], None, e=6 * (1 - E(t, .9, 1.35)), smile=.35, grin=0, lid=.35, brow=(.3, .3), head=(4, 0, 0))
     vis(gl, g[0]); [vis(m_.values(), q) for m_, q in zip(ROW, g[1:])]; fill.data.energy = 5 + 25 * E(t, .6, 1.8); fill.data.color = (1, .84, .62); C(mix((.05, -.25, 1.42), (.05, .0, 1.42), t / d), (.05, 1.9, 1.28), 34)
 def dawn(cue, t, d, a, near=0, **k):
-    base("c", a is B); morning(); lost(1, "boss"); o = talk(cue, t - .08) if cue else 0
+    base("c", a is B); morning(); lost(1, k.pop("leaf", "boss")); o = talk(cue, t - .08) if cue else 0
     if a is T: vis(no_phone, True)
     a.pose(**{**dict(loc=(BX - .03, 1.22, 0), op=o * (.85 if a is T else 1), lid=max(0, blink(t, .9)), brow=(.4, .3), smile=.25, head=(3, 4, 0)), **k}); vis(torch_objs + [spot, beam], False); ph(0) if a is B else None; lit(a, 5)
     C(mix((BX - .34, -.80, 1.58), (BX - .24, -.35, 1.50), near + t / d), (BX - .02, 1.0, 1.24), 36)
-def k10(t, d): dawn("n5i", t, d, T, smile=.35)
-def k11(t, d): dawn("n5j", t, d, B, look=(0, -12), head=(9, 4, 0))
+def k10(t, d): dawn("n5i", t, d, T, smile=.35, leaf="years")
+def k11(t, d): dawn("n5j", t, d, B, leaf="years", look=(0, -12), head=(9, 4, 0))
 def k12(t, d): read(t, d, "boss", near=.4, row=.8 + 1.4 * E(t, 1.6, 3.2)); morning(); fill.data.energy = 10
 def k13(t, d): dawn("n5l", t, d, B, .3, **SCARED)
 def k14(t, d):
