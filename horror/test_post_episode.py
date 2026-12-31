@@ -24,7 +24,12 @@ with tempfile.TemporaryDirectory() as t:
     assert set_covers(["room_9", "two_guards"], lambda v, c: sent.append((v, c.exists())) or True, s, waits.append) == []
     assert set_covers(["room_9", "two_guards"], lambda v, c: 1 / 0, s, waits.append) == []  # done: nothing sent, no waiting
     assert sent == [("yt1", True)] and waits == [300, 300], (sent, waits)
-assert calls == ["youtube", "ig-fail", "ig-ok"], calls
+    r = post("room_9", "unlisted", ["instagram", "tiktok"], upload, works, s, lambda *a: 1 / 0)
+    assert "tiktok" in r["errors"] and "tiktok" not in r["posted"], r
+    for _ in range(2):  # the second run must not post again
+        r = post("room_9", "unlisted", ["tiktok"], upload, works, s, lambda *a: calls.append("tt") or "tt1")
+    assert r["posted"]["tiktok"] == "tt1" and not r["errors"], r
+assert calls == ["youtube", "ig-fail", "ig-ok", "tt"], calls
 queue = json.loads((ROOT / "horror" / "queue.json").read_text())
 assert next_episode(["a", "b"], {}) == "a" and next_episode(["a", "b"], {"a": {"youtube": "1"}}) == "b"
 assert next_episode(["a", "b"], {"a": {"instagram": "1"}}) == "a" and next_episode(["a"], {"a": {"youtube": "1"}}) is None
