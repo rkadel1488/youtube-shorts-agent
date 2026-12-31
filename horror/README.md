@@ -17,7 +17,7 @@ Short 3D animated horror films with a fixed cast. Rendered in Blender, posted wi
     python tts.py && python film.py render && python sound.py && python join.py     # Room 9
     python voices.py && python episodes.py cctv && python episodes.py render two_guards && python episodes.py finish two_guards
 
-`lost_box.py` (series 2) and `register.py` (series 3) work like `episodes.py`, with their lines in `lines_lost_box.py` and `lines_register.py`: Hindi, English subtitles, voices from `suspense.py`. `python register.py covers draft` makes thumbnails.
+`photo.py`, `camera5.py` and `rules.py` (series 4 to 6) are tables of shots built with `kit.py`: `voices`, `photos`, `plan`, `still`, `covers`. `lost_box.py` (series 2) and `register.py` (series 3) work like `episodes.py`, with their lines in `lines_lost_box.py` and `lines_register.py`: Hindi, English subtitles, voices from `suspense.py`. `python register.py covers draft` makes thumbnails.
 
 **Plan and write one:** the `horror-shorts` skill in `.claude/skills/`. In Claude Code, open this repo and type `/horror-shorts` with what you want ("three ideas for episode 2"). It holds the series bible, ten openings, and `check.py` for scripts, titles, niche outliers and retention exports. Its shape was inspired by [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) (MIT); the text and code here are our own.
 
