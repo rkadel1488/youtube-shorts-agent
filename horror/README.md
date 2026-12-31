@@ -20,3 +20,5 @@ Short 3D animated horror films with a fixed cast. Rendered in Blender, posted wi
 Rendering takes about 45 minutes an episode on 2 CPU cores, so it is done before posting, not in the workflow.
 
 **Plan and write one:** the `horror-shorts` skill in `.claude/skills/`. In Claude Code, open this repo and type `/horror-shorts` with what you want ("three ideas for episode 2"). It holds the series bible, ten openings, and `check.py` for scripts, titles, niche outliers and retention exports. Its shape was inspired by [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) (MIT); the text and code here are our own.
+
+Or let GitHub render: Actions > Render Horror Episodes, with the episode names. It splits the frames over 20 machines and commits `final.mp4` to the branch you run it on. `suspense.py` makes the voices from series 2 on.

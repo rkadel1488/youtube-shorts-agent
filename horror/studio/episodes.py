@@ -264,6 +264,10 @@ if __name__ == "__main__":
                     p = f"frames/{fn.__name__}/{i:04d}.jpg"
                     if not os.path.exists(p): draw(fn, i, n, p)
             print("done", ep, flush=True)
+    elif job == "part":  # python episodes.py part 3 20 one_question ...   the 3rd of 20 equal shares, for .github/workflows/render_horror.yml
+        k, of, names = int(names[0]), int(names[1]), names[2:]
+        todo = [(fn, i, n) for ep in names for fn, _, n, *_ in plan(ep)[0] for i in range(n)]
+        for fn, i, n in todo[len(todo) * (k - 1) // of:len(todo) * k // of]: draw(fn, i, n, f"frames/{fn.__name__}/{i:04d}.jpg")
     elif job == "finish":
         from mix import finish
         for ep in names: finish(ep, *plan(ep), FPS15)
