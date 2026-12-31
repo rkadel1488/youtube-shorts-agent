@@ -48,7 +48,7 @@ Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` ha
 - Render one still per shot and look at each before the full render. Then push a branch and run **Render Horror Episodes** on it with the series file: about 15 minutes for five episodes. Do not push to that branch while it runs.
 - Check the finished film: speech against the script, subtitles, first and last frame.
 
-Save it as `horror/episodes/<name>/final.mp4` with `cover.jpg` and `meta.json` (title, description, tags, hashtags; copy the shape of `room_9`), and add `<name>` to `horror/queue.json`.
+Save it as `horror/episodes/<name>/final.mp4` with `cover.jpg` and `meta.json` (title, description, tags, hashtags; copy the shape of `sign_here`: English, hook first, then `Part n | Hindi Horror Story #shorts`), and add `<name>` to `horror/queue.json`.
 
 ## 4. Post
 

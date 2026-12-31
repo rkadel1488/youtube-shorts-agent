@@ -22,4 +22,12 @@ Seen again and again in the ones that took off:
 - **Covers**: one or two large faces, eyes wide, 2 to 4 huge words in red, yellow and white with a black edge, often a question ("ASLI MAA KAUN?"), and a small red PART label.
 - Hashtags look the same on videos with 600 views and with 3 million, so they do not explain the difference.
 
+Titles, descriptions and tags, read the same evening from YouTube search and the #hindihorrorstory page (525K videos):
+
+- The title opens with the wrong thing or a question, one emoji, then a label: `Classroom No. 13 | The Last Attendance | Hindi Horror Story` (3.5M), `... | Hindi Horror Story #shorts` (2.8M). Part n for series.
+- Most hits write the hook in Hinglish and YouTube translates it. **The owner wants ours in English**: hook, emoji, `Part n | Hindi Horror Story #shorts`.
+- The description is two or three sentences that open on the threat or a question, then hashtags. No list of keywords.
+- Hashtags on the hits: #HindiHorrorStory on all three opened, then #HorrorStory, #HorrorAnimation, #ScaryStories, #HindiKahani, #Shorts.
+- YouTube does not show other people's hidden tags, so ours are the search words from their titles.
+
 Many copies of a hit get under 2,000 views. Take the pattern, never the story.

@@ -39,7 +39,7 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
             save()
         except Exception as exc:
             errors["youtube"] = str(exc)
-    caption = f"{meta['title']}\n\n{' '.join(meta['hashtags'])}"
+    caption = f"{meta['title']}\n\n{meta['description']}\n\n{' '.join(meta['hashtags'])}"
     for name in platforms:
         if name in done:
             continue
