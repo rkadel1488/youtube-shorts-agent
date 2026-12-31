@@ -1,4 +1,4 @@
-"""Sound, subtitles and the final file for the daily episodes. Every sound is synthesised here."""
+"""Sound, subtitles and the final file for episodes 2 to 5. Every sound is synthesised here."""
 import subprocess
 
 import numpy as np
@@ -8,7 +8,8 @@ from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 from voices import LINES
 
 SR = 48000
-PHONE, ECHO = {"e2c", "e2d", "e4d"}, {"e3c", "e3d", "e4b", "e4f", "e4g", "e4e"}
+PHONE = {"e2c", "e2d", "e4d", "x2a", "x4b", "x4i", "e5k", "e5m"}
+ECHO = {"e3c", "e3d", "e4b", "e4f", "e4g", "e4e", "x4e", "x4f", "x4g", "x4h", "e5a", "e5d", "e5e", "e5g", "e5n"}
 TAIL = .5
 rng = np.random.default_rng(5)
 u_ = lambda s: np.arange(int(s * SR)) / SR
@@ -39,13 +40,23 @@ def step():
     u = u_(.16); return verb(np.sin(2 * np.pi * 85 * u) * np.exp(-u * 45) + bp(rng.standard_normal(len(u)), 700, 3500) * np.exp(-u * 75) * .5, 1.1, .2)
 
 
+def ring():
+    u = u_(1.1); return np.sin(2 * np.pi * 880 * u) * (np.sin(2 * np.pi * 20 * u) > 0) * (u % .55 < .35) * .5
+def creak(sec=1.6):
+    u = u_(sec); f = np.cumsum(38 + 30 * np.sin(2 * np.pi * .55 * u) + 14 * np.sin(2 * np.pi * 1.7 * u)) / SR; p = np.diff(np.floor(f), prepend=0) * (1 + .4 * rng.standard_normal(len(u)))
+    x = sum(bp(p, c * .93, c * 1.07) for c in (410, 870, 1420, 2300)) * np.sin(np.pi * u / sec) ** .6; return verb(x / np.abs(x).max(), 1.4, .25)
+
+
 def effects(ep, at, end):
     """(sound, second, loudness); at = start second of each shot"""
+    if ep == "one_question":
+        return [(hit(), 0, .5), (rattle(), .1, .35), (hit(), at["e4"], .35), (hit(), at["e6"], .4), (rise(at["e8"] - at["e6"]), at["e6"], .9), (creak(), at["e8"] + .35, .35), (hit(), at["e10"], .4),
+                (ring(), at["e12"] - .8, .22), (rise(at["e14"] - at["e12"]), at["e12"], .9), (hit(), at["e14"], .7), (sting(1.6), at["e14"], .6), (hit(), at["e15"] + .3, .7), (sting(2), at["e15"] + .3, .7), (hit(), end - .15, .6)]
     if ep == "two_guards":
-        return [(hit(), 0, .35), (rise(at["g5"] - at["g3"]), at["g3"], 1), (hit(), at["g3"], .30), (step(), at["g5"] + .2, .2), (step(), at["g5"] + .5, .2), (rise(at["g7"] - at["g6"]), at["g6"], 1), (hit(), at["g7"], .7), (sting(2), at["g7"], .8)]
+        return [(hit(), 0, .35), (hit(), at["x2a"], .35), (hit(), at["xblink"] + .8, .4), (hit(), at["xblink"] + 1.8, .6), (sting(1), at["xblink"] + 1.8, .5), *[(step(), at["xwalk"] + .3 + .58 * i, .24) for i in range(6)], (rise(at["g5"] - at["xwalk"]), at["xwalk"], 1), (hit(), at["g3"], .30), (step(), at["g5"] + .2, .2), (step(), at["g5"] + .5, .2), (rise(at["g7"] - at["g6"]), at["g6"], 1), (hit(), at["g7"], .7), (sting(2), at["g7"], .8)]
     if ep == "do_not_close_it":
-        return [(hit(), 0, .35), (slam(), at["d3"] + .6, .9), (rise(at["d6"] - at["d5"]), at["d5"], 1.1), (hit(), at["d6"] + .1, .7), (sting(1.6), at["d6"] + .1, .7), (hit(), end - .15, .6)]
-    return [(hit(), at["h2"], .45), (rise(at["h5"] - at["h4"]), at["h4"], 1), (hit(), at["h5"], .6), (rattle(), at["h5"] + .1, .35), *[(step(), at["h6"] + .1 + .38 * i, .24) for i in range(5)], (rattle(), at["h7"] + 1.0, .3), (sting(1.8), at["h7"], .5), (hit(), end - .15, .6)]
+        return [(hit(), 0, .35), (hit(), at["x3e"], .45), (rise(at["x3g"] - at["x3f"]), at["x3f"], .7), (slam(), at["d3"] + .6, .9), (rise(at["d6"] - at["d5"]), at["d5"], 1.1), (hit(), at["d6"] + .1, .7), (sting(1.6), at["d6"] + .1, .7), (hit(), end - .15, .6)]
+    return [(hit(), at["x4b"], .45), (hit(), at["x4e"], .55), (sting(1.2), at["x4e"], .4), (hit(), at["x4g"], .5), (rattle(), at["x4h"], .35), *[(step(), at["x4i"] + .1 + .42 * i, .16) for i in range(6)], (hit(), at["h2"], .45), (rise(at["h5"] - at["h4"]), at["h4"], 1), (hit(), at["h5"], .6), (rattle(), at["h5"] + .1, .35), *[(step(), at["h6"] + .1 + .38 * i, .24) for i in range(5)], (rattle(), at["h7"] + 1.0, .3), (sting(1.8), at["h7"], .5), (hit(), end - .15, .6)]
 
 
 def stamp(x): return f"0:{int(x // 60):02d}:{x % 60:05.2f}"
@@ -64,16 +75,19 @@ def finish(ep, shots, end, fps):
     subs = []
     for i, (_, first, frames, cue, at) in enumerate(shots):
         if not cue: continue
-        a, sr = sf.read(f"aud/{cue}.wav"); a = resample_poly(a, 2, 1)
+        a, sr = sf.read(f"aud/{cue}.wav"); a = resample_poly(a, 2, 1); spoken = len(a) / SR
         a = verb(np.tanh(bp(a, 350, 3200) * 2.2) * .8, .4, .05) if cue in PHONE else verb(a, 1.6, .25) if cue in ECHO else verb(a, .6, .07)
         add(voice, a / np.abs(a).max(), at, .7 if cue in PHONE else .85)
-        subs.append(f"Dialogue: 0,{stamp(at)},{stamp((first + frames) / fps)},S,,0,0,0,,{LINES[cue][1].replace('Nine', '9')}")
+        subs.append(f"Dialogue: 0,{stamp(at)},{stamp(min((first + frames) / fps, at + spoken + .4))},S,,0,0,0,,{LINES[cue][1].replace('Nine', '9')}")
     bed *= 1 - .45 * np.clip(np.convolve(np.abs(voice), np.ones(4800) / 4800, "same") / .06, 0, 1)
     fade = np.clip((end + TAIL - t) / .3, 0, 1); out = np.tanh((bed + voice) * 1.15) * fade; out *= .89 / np.abs(out).max()
     sf.write(f"{ep}.wav", np.stack([out, out], 1), SR)
     with open(f"{ep}.ass", "w", encoding="utf-8") as f:
         f.write("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
                 "Style: S,DejaVu Sans,68,&H00FFFFFF,&H00000000,&H80000000,-1,1,6,2,2,80,80,330\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n" + "\n".join(subs) + "\n")
-    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", f"frames/{ep}/%04d.jpg", "-i", f"{ep}.wav", "-vf",
-        f"tpad=stop_duration={TAIL}:color=black,eq=gamma=1.16:saturation=1.05,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,ass={ep}.ass,fps=30", "-c:v", "libx264", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
+    with open(f"{ep}.txt", "w") as f:
+        for fn, _, frames, *_ in shots:
+            f.writelines(f"file 'frames/{fn.__name__}/{i:04d}.jpg'\nduration {1 / fps:.6f}\n" for i in range(frames))
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-r", str(fps), "-f", "concat", "-i", f"{ep}.txt", "-i", f"{ep}.wav", "-vf",
+        f"setpts=N/{fps}/TB,tpad=stop_duration={TAIL}:color=black,eq=gamma=1.16:saturation=1.05,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,ass={ep}.ass,fps=30", "-c:v", "libx264", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
         "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", f"../episodes/{ep}/final.mp4"])
