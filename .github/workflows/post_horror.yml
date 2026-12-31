@@ -72,7 +72,7 @@ jobs:
           ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
           ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
           ${{ github.event_name == 'schedule' && '--gap 8' || '' }}
-          ${{ inputs.tiktok && '--tiktok' || '' }}
+          ${{ (github.event_name == 'schedule' || inputs.tiktok) && '--tiktok' || '' }}
       - name: Remember what was posted
         if: always()
         run: |
