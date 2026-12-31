@@ -47,7 +47,7 @@ def post(episode: str, privacy: str, platforms: list[str], upload, crosspost, st
             continue
         try:
             if name == "tiktok":
-                done[name] = tiktok(video, caption, os.getenv("BUFFER_API_KEY", ""))
+                done[name] = tiktok(video, caption, os.getenv("BUFFER_API_KEY", ""), cover)
                 save()
                 continue
             r = crosspost(video, caption, access_token=os.getenv("IG_ACCESS_TOKEN", ""),
@@ -117,7 +117,7 @@ if __name__ == "__main__":
     if a.dry_run:
         def fake_upload(**k): print("YouTube:", k); return "dry-run"
         def fake_cross(video, caption, **k): print("Meta:", caption); return {n: "posted" for n in platforms} | {f"{n}_id": "dry-run" for n in platforms}
-        def fake_tiktok(video, caption, key): print("TikTok:", caption); return "dry-run"
+        def fake_tiktok(video, caption, key, cover): print("TikTok:", caption); return "dry-run"
         import tempfile
         with tempfile.TemporaryDirectory() as t:
             result = post(a.episode, a.privacy, platforms, fake_upload, fake_cross, Path(t) / "s.json", fake_tiktok)
