@@ -1,7 +1,10 @@
 """python horror/test_tiktok_agent.py - post_tiktok against a fake Buffer, nothing is sent."""
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from PIL import Image, ImageChops, ImageStat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agents import tiktok_agent as t
@@ -37,14 +40,25 @@ def run(channels=(TIKTOK,), upload=201, created=None, statuses=("sending", "sent
         video = Path(d) / "final.mp4"
         video.write_bytes(b"video")
         try:
-            return t.post_tiktok(video, "x" * 3000, "key", wait=lambda s: None), sent
+            return t.post_tiktok(video, "x" * 3000, "key", Path("cover.jpg"), wait=lambda s: None), sent
         except RuntimeError as exc:
             return str(exc), sent
 
 
+# the real cover step: the frame TikTok is told to use must be the cover picture, and the clip keeps its length
+episode = Path(__file__).resolve().parent / "episodes" / "my_badge"  # full colour range, the harder kind
+with tempfile.TemporaryDirectory() as d:
+    out, frame = Path(d) / "out.mp4", Path(d) / "frame.png"
+    ms = t._with_cover(episode / "final.mp4", episode / "cover.jpg", out)
+    seconds = [t.imageio_ffmpeg.count_frames_and_secs(str(f))[1] for f in (episode / "final.mp4", out)]
+    subprocess.run([t.imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-ss", str(ms / 1000), "-i", str(out), "-frames:v", "1", str(frame)], check=True)
+    small = [Image.open(f).convert("L").resize((54, 96)) for f in (frame, episode / "cover.jpg")]
+    assert ImageStat.Stat(ImageChops.difference(*small)).mean[0] < 6 and abs(seconds[0] - seconds[1]) < .1, (ms, seconds)
+
+t._with_cover = lambda video, cover, out: out.write_bytes(video.read_bytes()) and 1234
 result, sent = run()
 assert result == "p1" and len(sent) == 1, result
-assert sent[0]["assets"] == [{"video": {"id": "a1"}}] and sent[0]["channelId"] == "c1" and len(sent[0]["text"]) == 2200
+assert sent[0]["assets"] == [{"video": {"id": "a1", "metadata": {"thumbnailOffset": 1234}}}] and sent[0]["channelId"] == "c1" and len(sent[0]["text"]) == 2200
 assert sent[0]["metadata"] == {"tiktok": {"isAiGenerated": True}}
 assert run(statuses=["down", "sent"])[0] == "p1"      # a failed check is not a failed post
 assert run(statuses=["sending"])[0] == "p1"           # slow, but Buffer has it: no second post

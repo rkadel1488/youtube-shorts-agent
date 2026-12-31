@@ -7,9 +7,12 @@ post to your own account are not accepted. Buffer's app is already approved.
 BUFFER_API_KEY needs the assets:write scope, chosen when the key is created.
 """
 import base64
+import subprocess
+import tempfile
 import time
 from pathlib import Path
 
+import imageio_ffmpeg
 import requests
 
 from utils.logger import get_logger
@@ -70,14 +73,28 @@ def _upload(api_key: str, org_id: str, video_path: Path) -> str:
     return r.json()["id"]
 
 
-def post_tiktok(video_path: Path, caption: str, api_key: str, wait=time.sleep) -> str:
+def _with_cover(video_path: Path, cover_path: Path, out: Path) -> int:
+    """TikTok takes no cover picture, only a frame of the video: show the cover in the black half second
+    that ends every episode. Returns the time of that frame in milliseconds."""
+    limited = "scale=out_range=tv,format=yuv420p"  # episodes come in both colour ranges, mixing them washes the cover out
+    _, seconds = imageio_ffmpeg.count_frames_and_secs(str(video_path))
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", str(video_path), "-i", str(cover_path), "-filter_complex",
+                    f"[0:v]{limited}[v];[1:v]{limited}[c];[v][c]overlay=enable='gte(t,{seconds - .45:.3f})'", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
+                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out)], check=True, timeout=600)
+    return int(seconds * 1000) - 200
+
+
+def post_tiktok(video_path: Path, caption: str, api_key: str, cover_path: Path, wait=time.sleep) -> str:
     """Publish now, labelled as AI-generated. Returns the Buffer post id."""
     if not api_key:
         raise RuntimeError("BUFFER_API_KEY is not set")
     org_id, channel_id = _find_channel(api_key)
-    asset_id = _upload(api_key, org_id, video_path)
+    with tempfile.TemporaryDirectory() as tmp:
+        covered = Path(tmp) / video_path.name
+        offset = _with_cover(video_path, cover_path, covered)
+        asset_id = _upload(api_key, org_id, covered)
     result = _query(api_key, CREATE_POST, input={
-        "channelId": channel_id, "text": caption[:2200], "assets": [{"video": {"id": asset_id}}],
+        "channelId": channel_id, "text": caption[:2200], "assets": [{"video": {"id": asset_id, "metadata": {"thumbnailOffset": offset}}}],
         "schedulingType": "automatic", "mode": "shareNow", "needsApproval": False,
         "metadata": {"tiktok": {"isAiGenerated": True}},
     })["createPost"]
