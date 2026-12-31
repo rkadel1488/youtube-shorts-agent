@@ -1,0 +1,62 @@
+name: Render Horror Episodes
+
+# Renders on 20 free machines at once and commits final.mp4 to the branch it runs on. Posts nothing.
+# Start it by pushing horror/studio/render.txt (episode names, separated by spaces) to a render/... branch.
+on:
+  push:
+    branches: ['render/**']
+    paths: ['horror/studio/render.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    defaults:
+      run:
+        working-directory: horror/studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq libxrender1 libxxf86vm1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3
+          pip install -q bpy==5.3.1 soundfile scipy pillow fonttools
+      - run: python episodes.py part ${{ matrix.part }} 20 $(cat render.txt) | grep -v Saved
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: horror/studio/frames
+          retention-days: 3
+
+  film:
+    needs: frames
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: horror/studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-dejavu-core libxrender1 libxxf86vm1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxfixes3
+          pip install -q bpy==5.3.1 soundfile scipy pillow fonttools
+      - uses: actions/download-artifact@v4
+        with:
+          path: horror/studio/frames
+          pattern: frames-*
+          merge-multiple: true
+      - run: python episodes.py finish $(cat render.txt)
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ../episodes/*/final.mp4
+          git diff --cached --quiet || { git commit -m "render: $(cat render.txt)" && git push; }
