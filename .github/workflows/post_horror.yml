@@ -2,16 +2,9 @@ name: Post Horror Episode
 
 on:
   schedule:
-    # two a day, each posts the next episode in horror/queue.json
-    # GitHub can drop a scheduled run, so each slot has four tries; --gap lets only the first one post
-    - cron: '47 1 * * *'    # 07:32 in Nepal, then 08:22, 09:12, 10:02
-    - cron: '37 2 * * *'
-    - cron: '27 3 * * *'
-    - cron: '17 4 * * *'
-    - cron: '17 13 * * *'   # 19:02 in Nepal, then 19:52, 20:42, 21:32
-    - cron: '7 14 * * *'
-    - cron: '57 14 * * *'
-    - cron: '47 15 * * *'
+    # Two posts a day, from 07:32 and from 19:02 in Nepal: see is_due in horror/post_episode.py.
+    # GitHub starts these runs up to 6 hours late and drops some, so it asks every half hour.
+    - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       episode:
@@ -39,7 +32,26 @@ on:
 concurrency: post-horror
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    outputs:
+      due: ${{ github.event_name != 'schedule' || steps.ask.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the newest history, not the one from when this run was queued
+          sparse-checkout: |
+            horror/post_episode.py
+            horror/episodes/room_9/meta.json
+            horror/queue.json
+            state
+          sparse-checkout-cone-mode: false
+      - id: ask
+        run: python3 horror/post_episode.py due | tee -a "$GITHUB_OUTPUT"
+
   post:
+    needs: due
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -51,6 +63,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -71,7 +85,6 @@ jobs:
           python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
           ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
           ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
-          ${{ github.event_name == 'schedule' && '--gap 8' || '' }}
           ${{ (github.event_name == 'schedule' || inputs.tiktok) && '--tiktok' || '' }}
       - name: Remember what was posted
         if: always()

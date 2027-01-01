@@ -2,7 +2,7 @@
 
 Short 3D animated horror films with a fixed cast. Rendered in Blender, posted with this repo's own YouTube and Meta agents.
 
-**Daily:** Post Horror Episode posts the next episode in `horror/queue.json` twice a day, at 07:32 and 19:02 Nepal time (01:47 and 13:17 UTC), publicly, to YouTube, Instagram, Facebook and TikTok. When the queue is empty it posts nothing and leaves a warning. To stop it: Actions > Post Horror Episode > ... > Disable workflow.
+**Daily:** Post Horror Episode posts the next episode in `horror/queue.json` twice a day, from 07:32 and from 19:02 Nepal time (GitHub runs late, so up to an hour or so after), publicly, to YouTube, Instagram, Facebook and TikTok. When the queue is empty it posts nothing and leaves a warning. To stop it: Actions > Post Horror Episode > ... > Disable workflow.
 
 **Post one by hand:** Actions > Post Horror Episode > Run workflow. By hand it starts as unlisted on YouTube only; tick Instagram, Facebook or TikTok to add them. TikTok goes through Buffer: connect the account there and save its API key (with the `assets:write` scope) as the `BUFFER_API_KEY` secret. A re-run skips platforms that already have the episode (`state/horror_posted.json`).
 

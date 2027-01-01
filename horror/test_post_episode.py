@@ -1,9 +1,10 @@
 """python horror/test_post_episode.py - a failed platform is retried, a posted one never repeats."""
+from datetime import datetime, timedelta, timezone
 import json
 import tempfile
 from pathlib import Path
 
-from post_episode import EPISODES, ROOT, next_episode, post, set_covers, too_soon
+from post_episode import EPISODES, ROOT, next_episode, post, set_covers, is_due
 
 calls = []
 def upload(**k): calls.append("youtube"); assert k["privacy_status"] == "unlisted" and k["video_path"].exists(); return "yt1"
@@ -33,7 +34,11 @@ assert calls == ["youtube", "ig-fail", "ig-ok", "tt"], calls
 queue = json.loads((ROOT / "horror" / "queue.json").read_text())
 assert next_episode(["a", "b"], {}) == "a" and next_episode(["a", "b"], {"a": {"youtube": "1"}}) == "b"
 assert next_episode(["a", "b"], {"a": {"instagram": "1"}}) == "a" and next_episode(["a"], {"a": {"youtube": "1"}}) is None
-assert too_soon({"a": {"at": 1000}, "b": {}}, 8, 1000 + 7 * 3600) and not too_soon({"a": {"at": 1000}}, 8, 1000 + 9 * 3600) and not too_soon({}, 8, 1e9) and not too_soon({"a": {"at": 1000}}, 0, 1001)
+npt = lambda day, h, m: datetime(2027, 1, day, h, m, tzinfo=timezone(timedelta(hours=5, minutes=45))).timestamp()
+at = lambda *t: {"a": {"at": npt(*t)}, "old": {}}
+for state, now, due in [(at(1, 21, 8), (2, 3, 20), False), (at(1, 21, 8), (2, 7, 31), False), (at(1, 21, 8), (2, 7, 33), True), (at(2, 7, 40), (2, 13, 15), False),
+                        (at(2, 13, 15), (2, 19, 1), False), (at(2, 13, 15), (2, 19, 3), True), (at(2, 19, 30), (2, 23, 59), False), (at(2, 7, 40), (3, 0, 5), False), ({}, (2, 12, 0), True)]:
+    assert is_due(state, npt(*now)) is due, (state, now)
 for e in queue:  # everything queued can really be posted
     assert (EPISODES / e / "final.mp4").stat().st_size > 1_000_000 and json.loads((EPISODES / e / "meta.json").read_text())["title"], e
     assert 10_000 < (EPISODES / e / "cover.jpg").stat().st_size < 2_000_000, e
