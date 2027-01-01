@@ -14,7 +14,10 @@ jobs:
               k["access_token"] = os.environ["T"]
               try: return json.load(urllib.request.urlopen(f"https://graph.facebook.com/v21.0/{p}?" + urllib.parse.urlencode(k), timeout=30))
               except urllib.error.HTTPError as e: return {"error": json.load(e).get("error", {}).get("message", "")[:200]}
-          print("APP", g("app", fields="id,name,link"))
           d = g("debug_token", input_token=os.environ["T"]).get("data", {})
-          print("LOGIN", {k: d.get(k) for k in ("type", "application", "expires_at", "data_access_expires_at", "is_valid")})
+          print("LOGIN", d.get("is_valid"), d.get("application"), d.get("scopes"))
+          print("PAGES", [(p["name"], p.get("tasks"), bool(p.get("access_token")), bool(p.get("instagram_business_account"))) for p in g("me/accounts", fields="name,tasks,access_token,instagram_business_account").get("data", [])])
+          print("APPMODE", g("app", fields="name,link,privacy_policy_url,category"))
+          for v in ("1696916755226581", "1481708980260746", "1191557043732500"): print("REEL", g(v, fields="published,views"))
+          print("IG LIMIT", g("17841414363117627/content_publishing_limit", fields="quota_usage,config"))
           P
