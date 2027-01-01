@@ -3,6 +3,7 @@
     python horror/post_episode.py room_9 --dry-run
     python horror/post_episode.py room_9 --privacy public --instagram --facebook --tiktok
     python horror/post_episode.py next ...      # the first episode in queue.json that YouTube has not had
+    python horror/post_episode.py due           # due=true when this half of the day still needs its post
 
 An episode is a folder in horror/episodes/ with final.mp4, cover.jpg and meta.json.
 state/horror_posted.json remembers each platform, so a re-run only does what is missing.
@@ -88,27 +89,29 @@ def next_episode(queue: list[str], state: dict) -> str | None:
     return next((e for e in queue if "youtube" not in state.get(e, {})), None)
 
 
-def too_soon(state: dict, hours: float, now: float) -> bool:
-    """GitHub drops scheduled runs, so each slot is tried several times: only the first may post."""
-    return now - max((s.get("at", 0) for s in state.values()), default=0) < hours * 3600
+def is_due(state: dict, now: float) -> bool:
+    """GitHub starts scheduled runs hours late, so it asks all day long: is there a slot that has no post yet?
+    Slots open at 07:32 and 19:02 in Nepal (UTC+5:45) and close at 19:02 and midnight."""
+    clock = (now + 5.75 * 3600) % 86400
+    opened = next((s for s in ((19 * 60 + 2) * 60, (7 * 60 + 32) * 60) if clock >= s), None)
+    return opened is not None and max((s.get("at", 0) for s in state.values()), default=0) < now - (clock - opened)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("episode", choices=["next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
+    p.add_argument("episode", choices=["due", "next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
     p.add_argument("--privacy", choices=["unlisted", "private", "public"], default="unlisted")
     p.add_argument("--instagram", action="store_true")
     p.add_argument("--facebook", action="store_true")
-    p.add_argument("--gap", type=float, default=0, help="with next: do nothing if an episode went out less than this many hours ago")
     p.add_argument("--tiktok", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     queue = json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8"))
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    if a.episode == "due":
+        print(f"due={str(is_due(state, time.time())).lower()}")
+        sys.exit(0)
     if a.episode == "next":
-        state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-        if too_soon(state, a.gap, time.time()):
-            print("This slot already has its episode.")
-            sys.exit(0)
         a.episode = next_episode(queue, state)
         if a.episode is None:
             print("::warning::The horror queue is empty: nothing was posted today. Add an episode to horror/queue.json.")
