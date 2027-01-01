@@ -248,7 +248,7 @@ def more(t, d, cue, of, big=("FOLLOW", "FOR PART 2"), **k):
     """the last shot: the one in the picture asks for a follow; the words come with a knock each"""
     LOOKS[of][0](t, d, cue, **k); w = 20.2 / cd.lens  # width of the picture, one metre from the camera
     for i, (o, s) in enumerate(zip(CTA, big)):
-        vis([o], t > .35 + .55 * i); o.data.body = s; o.data.size = .1; bpy.context.view_layer.update(); f = .84 * w / o.dimensions.x * .1 if o.dimensions.x else .1; f = min(f, .28 * w); u = 1 + .35 * (1 - E(t, .35 + .55 * i, .55 + .55 * i)); o.data.size = f * u; o.location = (0, w * (.70 - .27 * i), -1)
+        vis([o], t > .35 + .55 * i); o.data.body = s; o.data.size = .1; bpy.context.view_layer.update(); f = .84 * w / o.dimensions.x * .1 if o.dimensions.x else .1; f = min(f, .28 * w); u = 1 + .35 * (1 - E(t, .35 + .55 * i, .55 + .55 * i)); near_ = .25; o.data.size = f * u * near_; o.location = (0, w * (.70 - .27 * i) * near_, -near_)  # close to the lens, so that no step cuts into the letters
 LOOKS.update({n: (f, .1) for n, f in dict(climb=climb, count=count, onstep=onstep, above=above, herstep=herstep, board=board, front=front, seats=seats, yard=yard, stoneface=face_, plate=plate, him=him, prints=prints, herself=herself, stalks=stalks, hand=hand).items()}); LOOKS["more"] = (more, .25)
 NEXT = lambda n, of, **k: ("more", "thing", "अगले भाग के लिए फ़ॉलो या सब्सक्राइब करो।", "Follow or subscribe for the next part.", dict(of=of, big=("FOLLOW", f"FOR PART {n}"), more=-.9, **k))
 LAST = lambda of, **k: ("more", "thing", "ऐसी और कहानियों के लिए फ़ॉलो या सब्सक्राइब करो।", "Follow or subscribe for more.", dict(of=of, big=("FOLLOW", "FOR MORE"), more=-.9, **k))

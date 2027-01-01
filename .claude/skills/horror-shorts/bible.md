@@ -10,7 +10,7 @@
 
 ## Sets
 
-School corridor at night, the door of Room 9 with its glass pane, the dark room behind it, the principal's office with the monitor.
+School corridor at night, the door of Room 9 with its glass pane, the dark room behind it, the principal's office with the monitor. From series 7 on also a staircase with numbered steps, a classroom with a blackboard, and the school yard with a statue.
 
 ## Rules
 
@@ -72,3 +72,24 @@ Stands on its own. The guard signs a register every hour. Lines in `horror/studi
 
 1. When you stop, the footsteps must stop. 2. If madam smiles, she is not madam. 3. Never turn around. 4. Do not read rule 5. 5. There is no night guard in this school: he is one of the guards before. In the morning Thapa asks the viewer, the new guard, whether the rules are clear, and smiles (rule 2).
    Open question: how many guards were there?
+
+## Series 7, The Thirteenth Step, five episodes, complete
+
+`horror/studio/stairs.py`. Twelve steps up, thirteen down.
+
+1. `twelve_steps`: the top step has eyes. 2. `no_last_step`: the stairs do not end and someone counts down to him. 3. `lights_off`: each time the light fails, he stands lower. 4. `twelve_shoes`: a guard's shoes on every step; the thirteenth pair is Bikash's. 5. `under_the_step`: he lets out the one under the step and takes his place. "Madam. Look down."
+   Open question: does she let him out?
+
+## Series 8, The Blackboard, five episodes, complete
+
+`horror/studio/board.py`. The blackboard writes by itself; the class is grown guards with Bikash's face, never children.
+
+1. `the_blackboard`: "Sit down." "Good morning, sir." 2. `attendance`: names read aloud answer. 3. `wrong_answer`: how many are in this room? "Zero. Nobody in here is alive." 4. `hundred_times`: his hand writes I WILL STAY; the chalk writes the hundredth by itself. 5. `new_teacher`: to get free he writes Thapa's name.
+   Open question: can her name be wiped off?
+
+## Series 9, The Statue, five episodes, complete
+
+`horror/studio/statue.py`. A stone night guard, 1926, with Bikash's face.
+
+1. `the_statue`: its eyes are not stone. 2. `empty_plinth`: footprints of dust lead inside. 3. `stone_hand`: it trades bodies with him. 4. `three_am`: he scratches his name off the plate and Thapa's appears. 5. `two_statues`: he takes her place, she breaks her promise. "Liar."
+   Open question: was that the real Thapa?
