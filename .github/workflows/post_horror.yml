@@ -10,27 +10,11 @@ jobs:
       - run: |
           python3 - <<'P'
           import json, os, urllib.parse, urllib.request, urllib.error
-          def g(p, t, **k):
-              k["access_token"] = t
+          def g(p, **k):
+              k["access_token"] = os.environ["T"]
               try: return json.load(urllib.request.urlopen(f"https://graph.facebook.com/v21.0/{p}?" + urllib.parse.urlencode(k), timeout=30))
               except urllib.error.HTTPError as e: return {"error": json.load(e).get("error", {}).get("message", "")[:200]}
-          T = os.environ["T"]
-          acc = [p for p in g("me/accounts", T, fields="id,name,access_token")["data"] if p["id"] == "1262973056889436"][0]
-          P = acc["access_token"]
-          print("PAGE", g(acc["id"], P, fields="name,category,fan_count,followers_count,is_published,link,about"))
-          for f in ("country_restrictions", "age_restrictions", "verification_status"): print(f, g(acc["id"], P, fields=f))
-          print("GRANTED", [x["permission"] for x in g("me/permissions", T).get("data", []) if x["status"] == "granted"])
-          for v in ("1696916755226581", "1481708980260746", "1191557043732500"):
-              print("REEL", v)
-              for f in ("status,published,permalink_url,created_time,length,views", "privacy"): print("  ", g(v, P, fields=f))
-              r = g(f"{v}/video_insights", P, metric="blue_reels_play_count,post_impressions_unique,post_video_avg_time_watched")
-              print("  ", [(x["name"], x["values"][0]["value"]) for x in r.get("data", [])] or r)
-          r = g(f"{acc['id']}/video_reels", P, fields="created_time,views,description", limit=25)
-          print("ALL", [(x["created_time"][:10], x.get("views"), x.get("description", "")[:40]) for x in r.get("data", [])] or r)
-          ig = "17841414363117627"
-          print("IG", g(ig, T, fields="username,followers_count,media_count,biography"))
-          r = g(f"{ig}/media", T, fields="timestamp,caption,like_count,comments_count", limit=8)
-          for m in r.get("data", []):
-              i = g(f"{m['id']}/insights", T, metric="views,reach,ig_reels_avg_watch_time")
-              print("  ", m["timestamp"][:16], m.get("caption", "")[:40].replace("\n", " "), m.get("like_count"), [(x["name"], x["values"][0]["value"]) for x in i.get("data", [])] or i)
+          print("APP", g("app", fields="id,name,link"))
+          d = g("debug_token", input_token=os.environ["T"]).get("data", {})
+          print("LOGIN", {k: d.get(k) for k in ("type", "application", "expires_at", "data_access_expires_at", "is_valid")})
           P
