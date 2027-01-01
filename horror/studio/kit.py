@@ -112,7 +112,7 @@ def pair(b=True, her=True, third=None, **k):
 
 def series(prefix, table_):
     """table -> (shots, lines, sounds) for episodes.main"""
-    mine, lines, sfx = {}, {}, {}
+    mine, lines, sfx, asks = {}, {}, {}, set()  # asks: the last shot, where the viewer is asked to follow; the shock comes before it
     for n, (ep, rows) in enumerate(table_.items(), 1):
         mine[ep] = []
         for i, (look, mood, words, english, *o_) in enumerate(rows, 1):
@@ -120,10 +120,11 @@ def series(prefix, table_):
             more = o_.pop("more", (-.4 if mood in ("thing", "her") else -.33) if mood else words); sfx[name] = o_.pop("sfx", [])
             shot = lambda t, d, fn=fn, cue=cue, o_=o_: fn(t, d, cue, **o_); shot.__name__ = name; mine[ep].append((shot, more, cue, at if cue else 0))
             if mood: lines[name] = (mood, words, english)
+            if look == "more": asks.add(name)
     def noises(ep, at, end):
-        import mix as m; names = [*at]; b, last = names[-3], names[-1]
-        made = {"hit": m.hit, "sting": lambda: m.sting(1.3), "slam": m.slam, "step": m.step, "ring": m.ring, "creak": lambda: m.creak(1.2), "rattle": m.rattle, "rise": lambda: m.rise(1.4)}
-        return [(m.hit(), 0, .4), (m.rise(at[last] - at[b]), at[b], .9), (m.hit(), at[last], .7), (m.sting(2), at[last], .7), (m.hit(), end - .15, .6)] + [(made[s](), at[c] + x, g) for c in names for s, x, g in sfx[c]]
+        import mix as m; names = [c for c in at if c not in asks]; b, last = names[-3], names[-1]
+        made = {"hit": m.hit, "sting": lambda: m.sting(1.3), "slam": m.slam, "step": m.step, "ring": m.ring, "creak": lambda: m.creak(1.2), "rattle": m.rattle, "rise": lambda: m.rise(1.4), "chalk": m.chalk, "stone": m.stone, "click": m.click}
+        return [(m.hit(), 0, .4), (m.rise(at[last] - at[b]), at[b], .9), (m.hit(), at[last], .7), (m.sting(2), at[last], .7), (m.hit(), end - .15, .6)] + [(made[s](), at[c] + x, g) for c in at for s, x, g in sfx[c]]
     return mine, lines, noises
 
 
