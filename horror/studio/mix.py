@@ -31,6 +31,17 @@ def rise(sec):
     u = u_(sec); e = (u / sec) ** 2 * np.minimum(1, (sec - u) * 40); return lp(sum(np.sin(2 * np.pi * f * h * u) / h for f in (233, 247, 262) for h in range(1, 6)), 2600) * e * .10
 def slam():
     u = u_(1.0); return verb(np.sin(2 * np.pi * 62 * u) * np.exp(-u * 16) + bp(rng.standard_normal(len(u)), 200, 2500) * np.exp(-u * 45), 1.6, .35)
+def chalk(sec=1.3):
+    """a piece of chalk on slate: short strokes, some of them squeak"""
+    x = np.zeros(int(sec * SR)); i = 0
+    while i < len(x) - 9000:
+        n = int(rng.uniform(.05, .13) * SR); s = bp(rng.standard_normal(n), 1400, 6500) * np.hanning(n) + .15 * np.sin(2 * np.pi * rng.uniform(1900, 2700) * np.arange(n) / SR) * np.hanning(n); x[i:i + n] += s * rng.uniform(.5, 1); x[i:i + 300] += rng.standard_normal(300) * .5; i += n + int(rng.uniform(.02, .07) * SR)
+    return verb(x * .8, .8, .2)
+def stone(sec=1.3):
+    """stone drags over stone"""
+    u = u_(sec); return verb((lp(rng.standard_normal(len(u)), 260) * 3 + bp(rng.standard_normal(len(u)), 500, 1800) * .5) * (.6 + .4 * np.sin(2 * np.pi * 9 * u + 2 * np.sin(5 * u))) * np.sin(np.pi * u / sec) ** .6, 1.2, .3)
+def click():
+    u = u_(.25); return verb(np.sin(2 * np.pi * 2100 * u) * np.exp(-u * 160) * .8 + bp(rng.standard_normal(len(u)), 900, 5000) * np.exp(-u * 120), .6, .2)
 def rattle():
     x = np.zeros(int(1.5 * SR))
     for t in np.cumsum(rng.uniform(.05, .11, 16)):
