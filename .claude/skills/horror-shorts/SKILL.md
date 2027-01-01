@@ -44,6 +44,8 @@ Work in `horror/studio/` of the youtube-shorts-agent repo (`horror/README.md` ha
 
 - `cast.py` holds the faces. Import it; do not edit `LOOK`, or the characters stop matching earlier episodes. A new character is a new entry.
 - Copy `rules.py`: a series is one table, a row per shot (look, voice, Hindi, English, options), plus `COVERS`. The looks are in `kit.py`. Run `<series>.py voices`, `photos` if it has pictures, `plan`, `still`, `covers draft`. Changing the order of rows renames the recordings, so delete that episode's `aud/` files and record again. `film.py`, `episodes.py` and `lost_box.py` hold the sets, props and camera helpers.
+- Places besides the corridor and the office: staircase, classroom with a blackboard that writes, school yard with a stone statue (`places.py`; copy `stairs.py`, `board.py` or `statue.py`).
+- **The owner wants every new film to end with somebody asking, in Hindi, to follow or subscribe:** the last row is `NEXT(part, look, ...)`, in part 5 `LAST(look, ...)`, both in `places.py`. The cliffhanger is the row before it.
 - From series 2 on the lines are Hindi (Devanagari) with English subtitles, in the moods of `suspense.py`: `uneasy` Bikash, `cold` Thapa, `thing` and `her` whatever is not human. The owner wants suspense at a medium pace; slow was too slow. Never change series 1.
 - Render one still per shot and look at each before the full render. Then push a branch and run **Render Horror Episodes** on it with the series file: about 15 minutes for five episodes. Do not push to that branch while it runs.
 - Check the finished film: speech against the script, subtitles, first and last frame.
