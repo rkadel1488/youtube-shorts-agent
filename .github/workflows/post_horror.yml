@@ -1,96 +1,36 @@
 name: Post Horror Episode
-
-on:
-  schedule:
-    # Two posts a day, from 07:32 and from 19:02 in Nepal: see is_due in horror/post_episode.py.
-    # GitHub starts these runs up to 6 hours late and drops some, so it asks every half hour.
-    - cron: '13,43 * * * *'
-  workflow_dispatch:
-    inputs:
-      episode:
-        description: 'Folder name in horror/episodes, or next'
-        required: true
-        default: 'next'
-      privacy:
-        description: 'YouTube privacy (Instagram, Facebook and TikTok posts are always public)'
-        type: choice
-        options: [unlisted, private, public]
-        default: 'unlisted'
-      instagram:
-        description: 'Also post to Instagram Reels'
-        type: boolean
-        default: false
-      facebook:
-        description: 'Also post to Facebook Reels'
-        type: boolean
-        default: false
-      tiktok:
-        description: 'Also post to TikTok (through Buffer)'
-        type: boolean
-        default: false
-
-concurrency: post-horror
-
+on: workflow_dispatch
 jobs:
-  due:
+  look:
     runs-on: ubuntu-latest
-    outputs:
-      due: ${{ github.event_name != 'schedule' || steps.ask.outputs.due }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}   # the newest history, not the one from when this run was queued
-          sparse-checkout: |
-            horror/post_episode.py
-            horror/episodes/room_9/meta.json
-            horror/queue.json
-            state
-          sparse-checkout-cone-mode: false
-      - id: ask
-        run: python3 horror/post_episode.py due | tee -a "$GITHUB_OUTPUT"
-
-  post:
-    needs: due
-    if: needs.due.outputs.due == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
+    permissions: {}
     env:
-      MADE_FOR_KIDS: "false"
-      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      T: ${{ secrets.IG_ACCESS_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-      - run: pip install -r requirements.txt
-      - name: Restore credentials
-        env:
-          CLIENT: ${{ secrets.YOUTUBE_CLIENT_SECRETS }}
-          TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
-        run: |
-          printf '%s' "$CLIENT" > client_secrets.json
-          printf '%s' "$TOKEN" > youtube_token.json
-      - name: Post
-        env:
-          EPISODE: ${{ inputs.episode || 'next' }}
-          PRIVACY: ${{ inputs.privacy || 'public' }}
-        run: >
-          python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
-          ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
-          ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
-          ${{ (github.event_name == 'schedule' || inputs.tiktok) && '--tiktok' || '' }}
-      - name: Remember what was posted
-        if: always()
-        run: |
-          [ -f state/horror_posted.json ] || exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add state/horror_posted.json
-          git diff --cached --quiet || { git commit -m "chore: update horror post history [skip ci]" && git pull --rebase && git push; }
+      - run: |
+          python3 - <<'P'
+          import json, os, urllib.parse, urllib.request, urllib.error
+          def g(p, t, **k):
+              k["access_token"] = t
+              try: return json.load(urllib.request.urlopen(f"https://graph.facebook.com/v21.0/{p}?" + urllib.parse.urlencode(k), timeout=30))
+              except urllib.error.HTTPError as e: return {"error": json.load(e).get("error", {}).get("message", "")[:200]}
+          T = os.environ["T"]
+          acc = [p for p in g("me/accounts", T, fields="id,name,access_token")["data"] if p["id"] == "1262973056889436"][0]
+          P = acc["access_token"]
+          print("PAGE", g(acc["id"], P, fields="name,category,fan_count,followers_count,is_published,link,about"))
+          for f in ("country_restrictions", "age_restrictions", "verification_status"): print(f, g(acc["id"], P, fields=f))
+          print("GRANTED", [x["permission"] for x in g("me/permissions", T).get("data", []) if x["status"] == "granted"])
+          for v in ("1696916755226581", "1481708980260746", "1191557043732500"):
+              print("REEL", v)
+              for f in ("status,published,permalink_url,created_time,length,views", "privacy"): print("  ", g(v, P, fields=f))
+              r = g(f"{v}/video_insights", P, metric="blue_reels_play_count,post_impressions_unique,post_video_avg_time_watched")
+              print("  ", [(x["name"], x["values"][0]["value"]) for x in r.get("data", [])] or r)
+          r = g(f"{acc['id']}/video_reels", P, fields="created_time,views,description", limit=25)
+          print("ALL", [(x["created_time"][:10], x.get("views"), x.get("description", "")[:40]) for x in r.get("data", [])] or r)
+          ig = "17841414363117627"
+          print("IG", g(ig, T, fields="username,followers_count,media_count,biography"))
+          r = g(f"{ig}/media", T, fields="timestamp,caption,like_count,comments_count", limit=8)
+          for m in r.get("data", []):
+              i = g(f"{m['id']}/insights", T, metric="views,reach,ig_reels_avg_watch_time")
+              print("  ", m["timestamp"][:16], m.get("caption", "")[:40].replace("\n", " "), m.get("like_count"), [(x["name"], x["values"][0]["value"]) for x in i.get("data", [])] or i)
+          P
