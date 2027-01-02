@@ -4,6 +4,7 @@
     python horror/post_episode.py room_9 --privacy public --instagram --facebook --tiktok
     python horror/post_episode.py next ...      # the first episode in queue.json that YouTube has not had
     python horror/post_episode.py due           # due=true when this half of the day still needs its post
+    python horror/post_episode.py wait          # the same, but waits first when the next slot is less than 5.5 hours away
 
 An episode is a folder in horror/episodes/ with final.mp4, cover.jpg and meta.json.
 state/horror_posted.json remembers each platform, so a re-run only does what is missing.
@@ -97,9 +98,16 @@ def is_due(state: dict, now: float) -> bool:
     return opened is not None and max((s.get("at", 0) for s in state.values()), default=0) < now - (clock - opened)
 
 
+def until_slot(now: float) -> float:
+    """A run that GitHub starts early waits for the slot: the seconds to the next one, 0 if that is over 5.5 hours away (a job may run 6)."""
+    clock = (now + 5.75 * 3600) % 86400
+    wait = min((s - clock) % 86400 for s in ((7 * 60 + 32) * 60, (19 * 60 + 2) * 60))
+    return wait + 5 if wait <= 5.5 * 3600 else 0  # 5 s more, so the clock is surely past the slot
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("episode", choices=["due", "next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
+    p.add_argument("episode", choices=["wait", "due", "next", *sorted(d.parent.name for d in EPISODES.glob("*/meta.json"))])
     p.add_argument("--privacy", choices=["unlisted", "private", "public"], default="unlisted")
     p.add_argument("--instagram", action="store_true")
     p.add_argument("--facebook", action="store_true")
@@ -108,7 +116,9 @@ if __name__ == "__main__":
     a = p.parse_args()
     queue = json.loads((ROOT / "horror" / "queue.json").read_text(encoding="utf-8"))
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    if a.episode == "due":
+    if a.episode == "wait" and not is_due(state, time.time()):
+        time.sleep(until_slot(time.time()))
+    if a.episode in ("wait", "due"):
         print(f"due={str(is_due(state, time.time())).lower()}")
         sys.exit(0)
     if a.episode == "next":
