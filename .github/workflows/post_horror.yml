@@ -3,7 +3,8 @@ name: Post Horror Episode
 on:
   schedule:
     # Two posts a day, from 07:32 and from 19:02 in Nepal: see is_due in horror/post_episode.py.
-    # GitHub starts these runs up to 6 hours late and drops some, so it asks every half hour.
+    # GitHub starts these runs up to 6 hours late and drops some, so it asks every half hour,
+    # and a run that comes up to 5.5 hours early waits for the slot.
     - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
@@ -29,11 +30,10 @@ on:
         type: boolean
         default: false
 
-concurrency: post-horror
-
 jobs:
   due:
     runs-on: ubuntu-latest
+    concurrency: horror-clock-${{ github.event_name == 'schedule' && 'schedule' || github.run_id }}   # one scheduled run waits at a time; a run by hand never does
     outputs:
       due: ${{ github.event_name != 'schedule' || steps.ask.outputs.due }}
     steps:
@@ -47,11 +47,12 @@ jobs:
             state
           sparse-checkout-cone-mode: false
       - id: ask
-        run: python3 horror/post_episode.py due | tee -a "$GITHUB_OUTPUT"
+        run: python3 horror/post_episode.py ${{ github.event_name == 'schedule' && 'wait' || 'due' }} | tee -a "$GITHUB_OUTPUT"
 
   post:
     needs: due
     if: needs.due.outputs.due == 'true'
+    concurrency: post-horror
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -81,7 +82,9 @@ jobs:
         env:
           EPISODE: ${{ inputs.episode || 'next' }}
           PRIVACY: ${{ inputs.privacy || 'public' }}
+        # asks again: another run may have posted while this one stood in the queue
         run: >
+          ${{ github.event_name == 'schedule' && 'python horror/post_episode.py due | grep -q true || exit 0;' || '' }}
           python horror/post_episode.py "$EPISODE" --privacy "$PRIVACY"
           ${{ (github.event_name == 'schedule' || inputs.instagram) && '--instagram' || '' }}
           ${{ (github.event_name == 'schedule' || inputs.facebook) && '--facebook' || '' }}
